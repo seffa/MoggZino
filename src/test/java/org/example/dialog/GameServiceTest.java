@@ -1,4 +1,4 @@
-package org.example.Bot;
+package org.example.dialog;
 
 import org.example.Phrases;
 import org.example.game.Blackjack;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GameServiceTest {
 
-    private final GameService service = new GameService();
+    private final org.example.dialog.GameService service = new GameService();
     private final Phrases ph = new Phrases();
 
     private Player player() { return new Player(1L, new Random(7)); }
@@ -23,6 +23,31 @@ class GameServiceTest {
                 List.of(10, 10, 8, 7, 2, 9));
         game.start(10);
         return game;
+    }
+
+    @Test
+    void hallKeyboardContainsGameButtons() {
+        BotResponse response = service.handleCallback(player(), "menu_status");
+        assertEquals("menu_bones", response.keyboard().get(0).get(0).data());
+        assertEquals("menu_slots", response.keyboard().get(0).get(1).data());
+    }
+
+    @Test
+    void brokeKeyboardHasOnlyResetAndHelp() {
+        Player player = player();
+        player.apply(-100);
+        BotResponse response = service.handleCallback(player, "menu_status");
+        assertEquals("menu_reset", response.keyboard().get(0).get(0).data());
+        assertEquals("menu_help", response.keyboard().get(1).get(0).data());
+    }
+
+    @Test
+    void apologyAcceptedOnlyWhenBroke() {
+        Player player = player();
+        assertEquals(ph.GetApologyNotNeeded(), service.handleApology(player).text());
+        player.apply(-100);
+        assertEquals(ph.GetApologyAccepted(), service.handleApology(player).text());
+        assertTrue(player.canReset());
     }
 
     @Test

@@ -1,6 +1,7 @@
-package org.example.Bot;
+package org.example.bot;
 
-import org.example.Phrases;
+import org.example.dialog.BotResponse;
+import org.example.dialog.GameService;
 import org.example.player.Player;
 import org.example.player.Players;
 import org.telegram.telegrambots.bots.DefaultBotOptions;
@@ -13,10 +14,8 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
     private final String uname;
     private final long adminId;
-    private final Phrases ph = new Phrases();
     private final BotSender sender;
     private final Players players = new Players();
-
     private final GameService service = new GameService();
 
     public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId) {
@@ -53,21 +52,26 @@ public class MoggzinBot extends TelegramLongPollingBot {
         if (data == null || cq.getFrom() == null) return;
         if (!(cq.getMessage() instanceof Message msg) || !msg.isUserMessage()) return;
 
-        long cid = msg.getChatId();
         Player player = players.get(cq.getFrom().getId());
-
-        BotResponse response = service.handleCallback(player, data);
-        sendResponse(cid, response);
+        sendResponse(msg.getChatId(), service.handleCallback(player, data));
     }
 
     private void handleText(Message msg) {
         if (!msg.isUserMessage() || msg.getFrom() == null) return;
 
-        long cid = msg.getChatId();
         Player player = players.get(msg.getFrom().getId());
+        sendResponse(msg.getChatId(), service.handleText(player, msg.getText().trim()));
+    }
 
-        BotResponse response = service.handleText(player, msg.getText().trim());
-        sendResponse(cid, response);
+    private void handleApology(Message msg) {
+        if (!msg.isUserMessage() || msg.getFrom() == null) return;
+
+        Player player = players.get(msg.getFrom().getId());
+        boolean fresh = player.broke() && !player.apologySent();
+
+        BotResponse response = service.handleApology(player);
+        if (fresh) deliver(msg, player);
+        sendResponse(msg.getChatId(), response);
     }
 
     private void sendResponse(long cid, BotResponse response) {
@@ -76,23 +80,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         if (response.keyboard() == null) {
             sender.sendText(cid, response.text());
         } else {
-            sender.sendCustomMenu(cid, response.text(), response.keyboard());
-        }
-    }
-
-    private void handleApology(Message msg) {
-        if (!msg.isUserMessage() || msg.getFrom() == null) return;
-
-        long cid = msg.getChatId();
-        Player player = players.get(msg.getFrom().getId());
-
-        if (!player.apologize()) {
-            sender.sendCustomMenu(cid, ph.GetApologyNotNeeded(), BotKeyboards.hall(player.hall()));
-            return;
-        }
-        if (player.apologySent()) {
-            deliver(msg, player);
-            sender.sendCustomMenu(cid, ph.GetApologyAccepted(), BotKeyboards.hall(player.hall()));
+            sender.sendCustomMenu(cid, response.text(), BotKeyboards.markup(response.keyboard()));
         }
     }
 

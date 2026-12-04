@@ -1,4 +1,4 @@
-package org.example.Bot;
+package org.example.dialog;
 
 import org.example.Phrases;
 import org.example.game.Blackjack;
@@ -6,14 +6,13 @@ import org.example.game.Game;
 import org.example.game.InteractiveGame;
 import org.example.game.QuickGame;
 import org.example.player.Player;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 
 import java.util.List;
 
 public class GameService {
     private final Phrases ph = new Phrases();
+
     public BotResponse handleCallback(Player player, String data) {
-        // Блэкджек
         if (data.equals("bj_hit") || data.equals("bj_stand")) {
             InteractiveGame game = player.getActiveGame();
             if (game == null || game.isFinished()) return new BotResponse("Игра уже окончена.", keyboard(player));
@@ -25,22 +24,18 @@ public class GameService {
                 player.clearActiveGame();
                 return new BotResponse(game.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
             }
-            return new BotResponse(game.state(), BotKeyboards.blackjack());
+            return new BotResponse(game.state(), Keyboards.blackjack());
         }
 
         if (player.getActiveGame() != null) {
-            return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)", BotKeyboards.blackjack());
+            return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)", Keyboards.blackjack());
         }
 
-        if (data.startsWith("opt_")) {
-            return chooseOption(player, data.substring(4));
-        }
-        if (!data.startsWith("menu_")) return new BotResponse(""); // Пустой ответ
+        if (data.startsWith("opt_")) return chooseOption(player, data.substring(4));
+        if (!data.startsWith("menu_")) return new BotResponse("");
 
         String id = data.substring(5);
-        if (player.hall().has(id)) {
-            return offerGame(player, id);
-        }
+        if (player.hall().has(id)) return offerGame(player, id);
 
         return switch (id) {
             case "status" -> new BotResponse("Твой депозит: " + player.deposit() + "\nТекущий зал: " + player.level(), keyboard(player));
@@ -53,7 +48,7 @@ public class GameService {
     public BotResponse handleText(Player player, String text) {
         if (text.equalsIgnoreCase("/start")) {
             if (player.getActiveGame() != null) {
-                return new BotResponse("Сначала заверши игру в Блэкджек!", BotKeyboards.blackjack());
+                return new BotResponse("Сначала заверши игру в Блэкджек!", Keyboards.blackjack());
             }
             player.stopWaiting();
             String hello = ph.GetGreeting()
@@ -94,7 +89,9 @@ public class GameService {
             if (player.broke()) answer += "\n\n" + ph.GetDefeat();
 
             return new BotResponse(answer, keyboard(player));
-        } else if (game instanceof Blackjack blackjack) {
+        }
+
+        if (game instanceof Blackjack blackjack) {
             player.setActiveGame(blackjack);
             player.stopWaiting();
             blackjack.start(bet);
@@ -104,9 +101,15 @@ public class GameService {
                 player.clearActiveGame();
                 return new BotResponse(blackjack.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
             }
-            return new BotResponse(blackjack.state(), BotKeyboards.blackjack());
+            return new BotResponse(blackjack.state(), Keyboards.blackjack());
         }
+
         return new BotResponse(ph.GetError());
+    }
+
+    public BotResponse handleApology(Player player) {
+        if (!player.apologize()) return new BotResponse(ph.GetApologyNotNeeded(), keyboard(player));
+        return new BotResponse(ph.GetApologyAccepted(), keyboard(player));
     }
 
     private BotResponse resetPlayer(Player player) {
@@ -121,7 +124,7 @@ public class GameService {
         List<String> options = player.hall().options(id);
         if (!options.isEmpty()) {
             player.wait(id);
-            return new BotResponse("На что ставишь?", BotKeyboards.options(options));
+            return new BotResponse("На что ставишь?", Keyboards.options(options));
         }
 
         Game probe = player.hall().create(id, null, player.deposit());
@@ -143,15 +146,15 @@ public class GameService {
         return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:");
     }
 
-    private InlineKeyboardMarkup keyboard(Player player) {
-        return player.broke() ? BotKeyboards.broke() : BotKeyboards.hall(player.hall());
+    private List<List<Button>> keyboard(Player player) {
+        return player.broke() ? Keyboards.broke() : Keyboards.hall(player.hall());
     }
 
     private String gamesList(Player player) {
         StringBuilder line = new StringBuilder();
         for (String id : player.hall().ids()) {
             if (line.length() > 0) line.append(", ");
-            line.append(BotKeyboards.title(id));
+            line.append(Keyboards.title(id));
         }
         return line.toString();
     }
