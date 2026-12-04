@@ -26,6 +26,7 @@ public class Level3 extends Level {
     @Override
     public Game create(String id, String option, int balance) {
         if (id.equals("upgrader")) {
+            if (option == null) return null;
             int target = switch (option) {
                 case "Цель x2" -> balance * 2;
                 case "Цель x5" -> balance * 5;

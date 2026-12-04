@@ -1,0 +1,177 @@
+package org.example.Bot;
+
+import org.example.Phrases;
+import org.example.game.Blackjack;
+import org.example.player.Player;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class GameServiceTest {
+
+    private final GameService service = new GameService();
+    private final Phrases ph = new Phrases();
+
+    private Player player() { return new Player(1L, new Random(7)); }
+
+    private Blackjack rigged() {
+        Blackjack game = new Blackjack(new Random(1), new ArrayList<>(), new ArrayList<>(),
+                List.of(10, 10, 8, 7, 2, 9));
+        game.start(10);
+        return game;
+    }
+
+    @Test
+    void startGreetsAndShowsHall() {
+        BotResponse response = service.handleText(player(), "/start");
+        assertTrue(response.text().contains("100"));
+        assertNotNull(response.keyboard());
+    }
+
+    @Test
+    void textWithoutChoiceAsksToUseButtons() {
+        assertEquals("Пользуйся кнопками", service.handleText(player(), "привет").text());
+    }
+
+    @Test
+    void gameButtonAsksForBet() {
+        Player player = player();
+        BotResponse response = service.handleCallback(player, "menu_bones");
+        assertTrue(response.text().contains("Введи ставку"));
+        assertEquals("bones", player.waiting());
+    }
+
+    @Test
+    void betPlaysGameAndChangesDeposit() {
+        Player player = player();
+        service.handleCallback(player, "menu_bones");
+        BotResponse response = service.handleText(player, "10");
+        assertTrue(response.text().contains("твой депозит"));
+        assertNull(player.waiting());
+        assertTrue(player.deposit() >= 90 && player.deposit() <= 130);
+    }
+
+    @Test
+    void nonNumericBetKeepsWaiting() {
+        Player player = player();
+        service.handleCallback(player, "menu_slots");
+        assertEquals(ph.GetError(), service.handleText(player, "десять").text());
+        assertEquals("slots", player.waiting());
+    }
+
+    @Test
+    void betAboveDepositRejected() {
+        Player player = player();
+        service.handleCallback(player, "menu_bones");
+        assertEquals(ph.GetError(), service.handleText(player, "101").text());
+        assertEquals(100, player.deposit());
+    }
+
+    @Test
+    void statusShowsDepositAndHall() {
+        BotResponse response = service.handleCallback(player(), "menu_status");
+        assertTrue(response.text().contains("100"));
+        assertTrue(response.text().contains("зал"));
+    }
+
+    @Test
+    void helpReturnsHelpText() {
+        assertEquals(ph.GetHelp(), service.handleCallback(player(), "menu_help").text());
+    }
+
+    @Test
+    void resetLockedWhileHasChips() {
+        Player player = player();
+        assertEquals(ph.GetResetLocked(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(100, player.deposit());
+    }
+
+    @Test
+    void resetRequiresApology() {
+        Player player = player();
+        player.apply(-100);
+        assertEquals(ph.GetApologyRequest(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(0, player.deposit());
+    }
+
+    @Test
+    void resetWorksAfterApology() {
+        Player player = player();
+        player.apply(-100);
+        player.apologize();
+        assertTrue(service.handleCallback(player, "menu_reset").text().contains("100"));
+        assertEquals(100, player.deposit());
+        assertEquals(1, player.level());
+    }
+
+    @Test
+    void brokePlayerCannotStartGame() {
+        Player player = player();
+        player.apply(-100);
+        assertEquals(ph.GetDefeat(), service.handleCallback(player, "menu_bones").text());
+        assertNull(player.waiting());
+    }
+
+    @Test
+    void hallTwoAsksForColor() {
+        Player player = player();
+        player.apply(1900);
+        assertEquals("На что ставишь?", service.handleCallback(player, "menu_roulette").text());
+    }
+
+    @Test
+    void colorChoiceThenBet() {
+        Player player = player();
+        player.apply(1900);
+        service.handleCallback(player, "menu_roulette");
+        assertTrue(service.handleCallback(player, "opt_красное").text().contains("Введи ставку"));
+        assertEquals("красное", player.option());
+        assertTrue(service.handleText(player, "100").text().contains("твой депозит"));
+    }
+
+    @Test
+    void upgraderWithoutTargetReturnsError() {
+        Player player = player();
+        player.apply(4900);
+        service.handleCallback(player, "menu_upgrader");
+        assertEquals(ph.GetError(), service.handleText(player, "10").text());
+    }
+
+    @Test
+    void blackjackStandFinishesAndPays() {
+        Player player = player();
+        player.setActiveGame(rigged());
+        assertTrue(service.handleCallback(player, "bj_stand").text().contains("твой депозит"));
+        assertEquals(110, player.deposit());
+        assertNull(player.getActiveGame());
+    }
+
+    @Test
+    void blackjackHitKeepsGameOpen() {
+        Player player = player();
+        player.setActiveGame(rigged());
+        service.handleCallback(player, "bj_hit");
+        assertNotNull(player.getActiveGame());
+        assertEquals(100, player.deposit());
+    }
+
+    @Test
+    void activeGameBlocksOtherButtons() {
+        Player player = player();
+        player.setActiveGame(rigged());
+        assertTrue(service.handleCallback(player, "menu_bones").text().contains("Блэкджек"));
+    }
+
+    @Test
+    void blackjackActionAfterFinishSaysGameOver() {
+        Player player = player();
+        Blackjack game = rigged();
+        game.stand();
+        player.setActiveGame(game);
+        assertTrue(service.handleCallback(player, "bj_hit").text().contains("окончена"));
+    }
+}

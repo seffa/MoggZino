@@ -22,7 +22,7 @@ class Level3Test {
     @Test
     void hasUpgraderAndBlackjack() {
         assertTrue(hall.has("upgrader"));
-        assertTrue(hall.has("blackjack")); // <--- Добавили проверку
+        assertTrue(hall.has("blackjack"));
         assertFalse(hall.has("bones"));
     }
 
