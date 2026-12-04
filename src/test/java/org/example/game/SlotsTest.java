@@ -60,12 +60,21 @@ class SlotsTest {
     void textHasSeparators() { assertEquals("🍒 | 🍋 | BAR", Slots.text(spin(CHERRY, LEMON, BAR))); }
 
     @Test
-    void houseEdgeStaysNearFourPercent() {
-        Random random = new Random(7);
-        int rounds = 200000;
-        long total = 0;
-        for (int i = 0; i < rounds; i++) total += new Slots(random).play(10);
-        double rtp = 1 + (double) total / (rounds * 10);
-        assertTrue(rtp > 0.95 && rtp < 0.968, "RTP слотов уехал: " + rtp);
+    void houseEdgeMatchesMathematicalExpectation() {
+        double expectedDelta = 0.0;
+        Symbol[] symbols = Symbol.values();
+        for (Symbol s1 : symbols) {
+            for (Symbol s2 : symbols) {
+                for (Symbol s3 : symbols) {
+                    double probability = (s1.weight() / 100.0)
+                            * (s2.weight() / 100.0)
+                            * (s3.weight() / 100.0);
+                    int payout = Slots.payout(new Symbol[]{s1, s2, s3}, 1);
+                    expectedDelta += probability * payout;
+                }
+            }
+        }
+        double rtp = 1 + expectedDelta;
+        assertEquals(0.959, rtp, 0.0001);
     }
 }

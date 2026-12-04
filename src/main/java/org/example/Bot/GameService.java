@@ -1,0 +1,166 @@
+package org.example.Bot;
+
+import org.example.Phrases;
+import org.example.game.Blackjack;
+import org.example.game.Game;
+import org.example.game.InteractiveGame;
+import org.example.game.QuickGame;
+import org.example.player.Player;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
+
+import java.util.List;
+
+public class GameService {
+    private final Phrases ph = new Phrases();
+    public BotResponse handleCallback(Player player, String data) {
+        // Блэкджек
+        if (data.equals("bj_hit") || data.equals("bj_stand")) {
+            InteractiveGame game = player.getActiveGame();
+            if (game == null || game.isFinished()) return new BotResponse("Игра уже окончена.", keyboard(player));
+
+            if (data.equals("bj_hit")) game.hit(); else game.stand();
+
+            if (game.isFinished()) {
+                player.apply(game.getDelta());
+                player.clearActiveGame();
+                return new BotResponse(game.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
+            }
+            return new BotResponse(game.state(), BotKeyboards.blackjack());
+        }
+
+        if (player.getActiveGame() != null) {
+            return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)", BotKeyboards.blackjack());
+        }
+
+        if (data.startsWith("opt_")) {
+            return chooseOption(player, data.substring(4));
+        }
+        if (!data.startsWith("menu_")) return new BotResponse(""); // Пустой ответ
+
+        String id = data.substring(5);
+        if (player.hall().has(id)) {
+            return offerGame(player, id);
+        }
+
+        return switch (id) {
+            case "status" -> new BotResponse("Твой депозит: " + player.deposit() + "\nТекущий зал: " + player.level(), keyboard(player));
+            case "help" -> new BotResponse(ph.GetHelp(), keyboard(player));
+            case "reset" -> resetPlayer(player);
+            default -> new BotResponse("Эта игра недоступна в твоем текущем зале. Нажми /start, чтобы обновить меню.");
+        };
+    }
+
+    public BotResponse handleText(Player player, String text) {
+        if (text.equalsIgnoreCase("/start")) {
+            if (player.getActiveGame() != null) {
+                return new BotResponse("Сначала заверши игру в Блэкджек!", BotKeyboards.blackjack());
+            }
+            player.stopWaiting();
+            String hello = ph.GetGreeting()
+                    .replace("{deposit}", String.valueOf(player.deposit()))
+                    .replace("{level}", String.valueOf(player.level()))
+                    .replace("{games}", gamesList(player));
+            if (player.broke()) hello += "\n\n" + ph.GetDefeat();
+            return new BotResponse(hello + "\n\n" + ph.GetHelp(), keyboard(player));
+        }
+
+        String id = player.waiting();
+        if (id == null) return new BotResponse("Пользуйся кнопками", keyboard(player));
+        if (player.broke()) {
+            player.stopWaiting();
+            return new BotResponse(ph.GetDefeat(), keyboard(player));
+        }
+
+        int bet;
+        try {
+            bet = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return new BotResponse(ph.GetError());
+        }
+        if (!player.canBet(bet)) return new BotResponse(ph.GetError());
+
+        Game game = player.hall().create(id, player.option(), player.deposit());
+        if (game == null) {
+            player.stopWaiting();
+            return new BotResponse(ph.GetError());
+        }
+
+        if (game instanceof QuickGame quickGame) {
+            int before = player.level();
+            player.apply(quickGame.play(bet));
+
+            String answer = quickGame.result() + "\nтвой депозит: " + player.deposit();
+            if (player.level() > before) answer += "\n\n" + levelUpText(player.level());
+            if (player.broke()) answer += "\n\n" + ph.GetDefeat();
+
+            return new BotResponse(answer, keyboard(player));
+        } else if (game instanceof Blackjack blackjack) {
+            player.setActiveGame(blackjack);
+            player.stopWaiting();
+            blackjack.start(bet);
+
+            if (blackjack.isFinished()) {
+                player.apply(blackjack.getDelta());
+                player.clearActiveGame();
+                return new BotResponse(blackjack.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
+            }
+            return new BotResponse(blackjack.state(), BotKeyboards.blackjack());
+        }
+        return new BotResponse(ph.GetError());
+    }
+
+    private BotResponse resetPlayer(Player player) {
+        if (player.reset()) return new BotResponse("Сброс. Депозит: " + player.deposit(), keyboard(player));
+        String text = player.broke() ? ph.GetApologyRequest() : ph.GetResetLocked();
+        return new BotResponse(text, keyboard(player));
+    }
+
+    private BotResponse offerGame(Player player, String id) {
+        if (player.broke()) return new BotResponse(ph.GetDefeat(), keyboard(player));
+
+        List<String> options = player.hall().options(id);
+        if (!options.isEmpty()) {
+            player.wait(id);
+            return new BotResponse("На что ставишь?", BotKeyboards.options(options));
+        }
+
+        Game probe = player.hall().create(id, null, player.deposit());
+        if (probe == null) return new BotResponse("Эта игра пока не готова");
+
+        player.wait(id);
+        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:");
+    }
+
+    private BotResponse chooseOption(Player player, String option) {
+        String id = player.waiting();
+        if (id == null || !player.hall().options(id).contains(option)) {
+            return new BotResponse("Сначала выбери игру", keyboard(player));
+        }
+        Game probe = player.hall().create(id, option, player.deposit());
+        if (probe == null) return new BotResponse(ph.GetError());
+
+        player.wait(id, option);
+        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:");
+    }
+
+    private InlineKeyboardMarkup keyboard(Player player) {
+        return player.broke() ? BotKeyboards.broke() : BotKeyboards.hall(player.hall());
+    }
+
+    private String gamesList(Player player) {
+        StringBuilder line = new StringBuilder();
+        for (String id : player.hall().ids()) {
+            if (line.length() > 0) line.append(", ");
+            line.append(BotKeyboards.title(id));
+        }
+        return line.toString();
+    }
+
+    private String levelUpText(int level) {
+        return switch (level) {
+            case 2 -> ph.GetRulesLevel2();
+            case 3 -> ph.GetRulesLevel3();
+            default -> "";
+        };
+    }
+}
