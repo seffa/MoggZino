@@ -24,31 +24,47 @@ public class RussianRoulette extends QuickGame {
     @Override public String id() { return "russian_roulette"; }
     @Override public String rules() { return new Phrases().GetRussianRoulette(); }
 
-    @Override
-    public int play(int bet) {
-        this.bet = bet;
+    public static int generateBullets(Random random) {
+        return random.nextInt(5) + 1;
+    }
 
-        this.win = firedChamber >= bullets;
+    public static int generateFiredChamber(Random random) {
+        return random.nextInt(6);
+    }
 
-        if (win) {
+    public static boolean isSurvived(int bullets, int firedChamber) {
+        return firedChamber >= bullets;
+    }
+
+    public static int payout(int bet, boolean survived) {
+        if (survived) {
             return bet / 2;
         } else {
             return -bet;
         }
     }
 
-    @Override
-    public String result() {
+    public static String resultText(int bullets, boolean survived, int bet) {
         String res = "В барабане было патронов: " + bullets + "\n";
-
-        if (win) {
+        if (survived) {
             res += "Курок щелкнул вхолостую. Ты выжил!\n";
             res += "Выигрыш: +" + bet/2;
         } else {
             res += "💥 Выстрел! Тебе не повезло.\n";
             res += "Потеряно: -" + bet;
         }
-
         return res;
+    }
+
+    @Override
+    public int play(int bet) {
+        this.bet = bet;
+        this.win = isSurvived(bullets, firedChamber);
+        return payout(bet, win);
+    }
+
+    @Override
+    public String result() {
+        return resultText(bullets, win, bet);
     }
 }

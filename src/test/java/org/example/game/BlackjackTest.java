@@ -18,18 +18,18 @@ class BlackjackTest {
 
     @Test
     void aceCountsAsEleven() {
-        assertEquals(21, Blackjack.score(List.of(1, 10)));
+        assertEquals(21, BlackjackUtils.score(List.of(1, 10)));
     }
 
     @Test
     void multipleAcesAdjustToAvoidBust() {
-        assertEquals(21, Blackjack.score(List.of(1, 1, 9)));
-        assertEquals(21, Blackjack.score(List.of(1, 1, 1, 8)));
+        assertEquals(21, BlackjackUtils.score(List.of(1, 1, 9)));
+        assertEquals(21, BlackjackUtils.score(List.of(1, 1, 1, 8)));
     }
 
     @Test
     void faceCardsCountAsTen() {
-        assertEquals(30, Blackjack.score(List.of(11, 12, 13)));
+        assertEquals(30, BlackjackUtils.score(List.of(11, 12, 13)));
     }
 
     @Test

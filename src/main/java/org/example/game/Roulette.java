@@ -1,7 +1,6 @@
 package org.example.game;
 
 import org.example.Phrases;
-
 import java.util.Random;
 
 public class Roulette extends QuickGame {
@@ -17,16 +16,27 @@ public class Roulette extends QuickGame {
     @Override public String id() { return "roulette"; }
     @Override public String rules() { return new Phrases().GetRoulette(); }
 
+    public static int spinWheel(Random random) {
+        return random.nextInt(37);
+    }
+
     public static int payout(int number, Color betOn, int bet) {
         if (Color.of(number) != betOn) return -bet;
         return betOn == Color.ZERO ? bet * 35 : bet;
     }
 
-    @Override public int play(int bet) { return payout(number, betOn, bet); }
-
-    @Override public String result() {
+    public static String resultText(int number) {
         Color color = Color.of(number);
         return color.mark() + " выпало " + number + " (" + color.text() + ")";
+    }
+
+
+    @Override
+    public int play(int bet) { return payout(number, betOn, bet); }
+
+    @Override
+    public String result() {
+        return resultText(number);
     }
 
     public int number() { return number; }

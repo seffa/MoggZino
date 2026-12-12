@@ -15,6 +15,9 @@ public class GameService {
     public BotResponse handleCallback(Player player, String data) {
         InteractiveGame activeGame = player.getActiveGame();
         if (activeGame != null) {
+            if (activeGame.isFinished()) {
+                return new BotResponse("Игра уже окончена.", keyboard(player));
+            }
             boolean handled = activeGame.processAction(data);
             if (!handled) {
                 return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)",

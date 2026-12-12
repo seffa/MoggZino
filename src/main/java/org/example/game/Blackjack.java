@@ -17,10 +17,8 @@ public class Blackjack extends InteractiveGame {
 
     public Blackjack(Random random) {
         super(random);
-        for (int i = 1; i <= 13; i++) {
-            for (int j = 0; j < 4; j++) deck.add(i);
-        }
-        Collections.shuffle(deck, random);
+        this.deck.addAll(BlackjackUtils.createDeck());
+        Collections.shuffle(this.deck, random);
     }
 
     public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deck) {
@@ -38,8 +36,8 @@ public class Blackjack extends InteractiveGame {
         playerHand.add(deck.remove(0));
         dealerHand.add(deck.remove(0));
 
-        int pScore = score(playerHand);
-        int dScore = score(dealerHand);
+        int pScore = BlackjackUtils.score(playerHand);
+        int dScore = BlackjackUtils.score(dealerHand);
 
         if (pScore == 21 && dScore == 21) {
             message = "У обоих Блэкджек! Ничья.";
@@ -63,7 +61,7 @@ public class Blackjack extends InteractiveGame {
     public void hit() {
         if (finished) return;
         playerHand.add(deck.remove(0));
-        if (score(playerHand) > 21) {
+        if (BlackjackUtils.score(playerHand) > 21) {
             message = "Перебор! Ты проиграл.";
             delta = -bet;
             finished = true;
@@ -73,11 +71,11 @@ public class Blackjack extends InteractiveGame {
     @Override
     public void stand() {
         if (finished) return;
-        while (score(dealerHand) < 17) {
+        while (BlackjackUtils.score(dealerHand) < 17) {
             dealerHand.add(deck.remove(0));
         }
-        int p = score(playerHand);
-        int d = score(dealerHand);
+        int p = BlackjackUtils.score(playerHand);
+        int d = BlackjackUtils.score(dealerHand);
 
         if (d > 21) {
             message = "У дилера перебор (" + d + "). Ты выиграл!";
@@ -103,52 +101,19 @@ public class Blackjack extends InteractiveGame {
     @Override
     public String state() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Твои карты: ").append(formatHand(playerHand)).append(" (Очки: ").append(score(playerHand)).append(")\n");
+        sb.append("Твои карты: ").append(BlackjackUtils.formatHand(playerHand))
+                .append(" (Очки: ").append(BlackjackUtils.score(playerHand)).append(")\n");
 
         if (finished) {
-            sb.append("Карты дилера: ").append(formatHand(dealerHand)).append(" (Очки: ").append(score(dealerHand)).append(")\n\n");
+            sb.append("Карты дилера: ").append(BlackjackUtils.formatHand(dealerHand))
+                    .append(" (Очки: ").append(BlackjackUtils.score(dealerHand)).append(")\n\n");
             sb.append(message);
         } else {
-            sb.append("Карта дилера: ").append(cardName(dealerHand.get(0))).append(" [?]\n\n");
-            sb.append(message);
+            sb.append("Карта дилера: ").append(BlackjackUtils.cardName(dealerHand.get(0)))
+                    .append(" [?]\n\n").append(message);
         }
         return sb.toString();
     }
-
-    public static int score(List<Integer> hand) {
-        int sum = 0;
-        int aces = 0;
-        for (int card : hand) {
-            if (card == 1) { aces++; sum += 11; }
-            else if (card > 10) sum += 10;
-            else sum += card;
-        }
-        while (sum > 21 && aces > 0) {
-            sum -= 10;
-            aces--;
-        }
-        return sum;
-    }
-
-    private String formatHand(List<Integer> hand) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < hand.size(); i++) {
-            sb.append(cardName(hand.get(i)));
-            if (i < hand.size() - 1) sb.append(", ");
-        }
-        return sb.toString();
-    }
-
-    private String cardName(int card) {
-        return switch (card) {
-            case 1 -> "A";
-            case 11 -> "J";
-            case 12 -> "Q";
-            case 13 -> "K";
-            default -> String.valueOf(card);
-        };
-    }
-
     @Override
     public boolean processAction(String data) {
         if (isFinished()) return false;
