@@ -3,7 +3,7 @@ package org.example.player;
 import org.example.game.InteractiveGame;
 import org.example.hall.Level;
 import org.example.hall.Levels;
-
+import java.util.function.IntFunction;
 import java.util.Random;
 
 public class Player {
@@ -82,5 +82,16 @@ public class Player {
             hall = next;
             next = Levels.create(hall.number() + 1, random);
         }
+    }
+    public synchronized int processGame(int bet, IntFunction<Integer> gameLogic) {
+        if (!canBet(bet)) {
+            return 0; // ставка не прошла
+        }
+        int delta = gameLogic.apply(bet);
+        deposit = Math.max(0, deposit + delta);
+        stopWaiting();
+        if (broke()) apology = false;
+        promote();
+        return delta;
     }
 }

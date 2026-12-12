@@ -11,4 +11,5 @@ public abstract class InteractiveGame extends Game {
     public abstract boolean isFinished();
     public abstract int getDelta();
     public abstract String state();
+    public abstract boolean processAction(String data);
 }

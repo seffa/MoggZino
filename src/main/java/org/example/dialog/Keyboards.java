@@ -47,4 +47,9 @@ public class Keyboards {
     public static List<List<Button>> blackjack() {
         return List.of(List.of(new Button("Взять карту", "bj_hit"), new Button("Хватит", "bj_stand")));
     }
+    public static List<List<Button>> waitingForBet() {
+        return List.of(
+                List.of(new Button("❌ Отмена", "cancel_bet"))
+        );
+    }
 }

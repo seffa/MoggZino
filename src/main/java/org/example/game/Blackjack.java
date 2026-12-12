@@ -148,4 +148,19 @@ public class Blackjack extends InteractiveGame {
             default -> String.valueOf(card);
         };
     }
+
+    @Override
+    public boolean processAction(String data) {
+        if (isFinished()) return false;
+
+        if (data.equals("bj_hit")) {
+            this.hit();
+            return true;
+        } else if (data.equals("bj_stand")) {
+            this.stand();
+            return true;
+        }
+        return false;
+    }
+
 }

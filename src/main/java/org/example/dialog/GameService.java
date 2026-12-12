@@ -13,22 +13,29 @@ public class GameService {
     private final Phrases ph = new Phrases();
 
     public BotResponse handleCallback(Player player, String data) {
-        if (data.equals("bj_hit") || data.equals("bj_stand")) {
-            InteractiveGame game = player.getActiveGame();
-            if (game == null || game.isFinished()) return new BotResponse("Игра уже окончена.", keyboard(player));
-
-            if (data.equals("bj_hit")) game.hit(); else game.stand();
-
-            if (game.isFinished()) {
-                player.apply(game.getDelta());
-                player.clearActiveGame();
-                return new BotResponse(game.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
+        InteractiveGame activeGame = player.getActiveGame();
+        if (activeGame != null) {
+            boolean handled = activeGame.processAction(data);
+            if (!handled) {
+                return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)",
+                        Keyboards.blackjack());
             }
-            return new BotResponse(game.state(), Keyboards.blackjack());
+
+            if (activeGame.isFinished()) {
+                player.apply(activeGame.getDelta());
+                player.clearActiveGame();
+                return new BotResponse(activeGame.state() + "\n\nтвой депозит: " + player.deposit(),
+                        keyboard(player));
+            }
+            return new BotResponse(activeGame.state(), Keyboards.blackjack());
         }
 
-        if (player.getActiveGame() != null) {
-            return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)", Keyboards.blackjack());
+        if (data.equals("cancel_bet")) {
+            if (player.waiting() == null) {
+                return new BotResponse("Нечего отменять.", keyboard(player));
+            }
+            player.stopWaiting();
+            return new BotResponse("Ввод ставки отменен", keyboard(player));
         }
 
         if (data.startsWith("opt_")) return chooseOption(player, data.substring(4));
@@ -59,6 +66,21 @@ public class GameService {
             return new BotResponse(hello + "\n\n" + ph.GetHelp(), keyboard(player));
         }
 
+        if (player.getActiveGame() != null) {
+            return new BotResponse("Играй кнопками! (Взять карту или Хватит)", Keyboards.blackjack());
+        }
+
+        if (text.equalsIgnoreCase("/cancel")) {
+            if (player.getActiveGame() != null) {
+                return new BotResponse("Нельзя отменить активную игру в Блэкджек! Нажми 'Хватит' или 'Взять карту'.", Keyboards.blackjack());
+            }
+            if (player.waiting() == null) {
+                return new BotResponse("Нечего отменять. Ты ни на что не ставишь.", keyboard(player));
+            }
+            player.stopWaiting();  // ← просто используем существующий метод
+            return new BotResponse("Ввод ставки отменен", keyboard(player));
+        }
+
         String id = player.waiting();
         if (id == null) return new BotResponse("Пользуйся кнопками", keyboard(player));
         if (player.broke()) {
@@ -70,14 +92,14 @@ public class GameService {
         try {
             bet = Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            return new BotResponse(ph.GetError());
+            return new BotResponse(ph.GetError(), Keyboards.waitingForBet());
         }
         if (!player.canBet(bet)) return new BotResponse(ph.GetError());
 
         Game game = player.hall().create(id, player.option(), player.deposit());
         if (game == null) {
             player.stopWaiting();
-            return new BotResponse(ph.GetError());
+            return new BotResponse(ph.GetError(), Keyboards.waitingForBet());
         }
 
         if (game instanceof QuickGame quickGame) {
@@ -131,7 +153,7 @@ public class GameService {
         if (probe == null) return new BotResponse("Эта игра пока не готова");
 
         player.wait(id);
-        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:");
+        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
     private BotResponse chooseOption(Player player, String option) {
@@ -143,7 +165,7 @@ public class GameService {
         if (probe == null) return new BotResponse(ph.GetError());
 
         player.wait(id, option);
-        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:");
+        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
     private List<List<Button>> keyboard(Player player) {
