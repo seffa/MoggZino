@@ -1,8 +1,8 @@
 package org.example.hall;
 
-import org.example.game.Blackjack;
-import org.example.game.Game;
-import org.example.game.Upgrader;
+import org.example.game.single.Blackjack;
+import org.example.game.core.Game;
+import org.example.game.single.Upgrader;
 
 import java.util.List;
 import java.util.Random;

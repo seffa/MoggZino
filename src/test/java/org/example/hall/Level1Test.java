@@ -1,7 +1,7 @@
 package org.example.hall;
 
-import org.example.game.Bones;
-import org.example.game.Slots;
+import org.example.game.single.Bones;
+import org.example.game.single.Slots;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

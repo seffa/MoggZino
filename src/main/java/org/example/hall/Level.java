@@ -1,6 +1,6 @@
 package org.example.hall;
 
-import org.example.game.Game;
+import org.example.game.core.Game;
 import java.util.List;
 
 public abstract class Level {

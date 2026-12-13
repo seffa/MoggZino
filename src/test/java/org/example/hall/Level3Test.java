@@ -1,10 +1,9 @@
 package org.example.hall;
 
-import org.example.game.Blackjack;
-import org.example.game.Upgrader;
+import org.example.game.single.Blackjack;
+import org.example.game.single.Upgrader;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;

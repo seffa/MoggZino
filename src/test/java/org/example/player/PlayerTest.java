@@ -1,7 +1,7 @@
 package org.example.player;
 
-import org.example.game.Game;
-import org.example.game.QuickGame;
+import org.example.game.core.Game;
+import org.example.game.core.QuickGame;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

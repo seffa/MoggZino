@@ -1,8 +1,8 @@
 package org.example.hall;
 
-import org.example.game.Bones;
-import org.example.game.QuickGame;
-import org.example.game.Slots;
+import org.example.game.single.Bones;
+import org.example.game.core.QuickGame;
+import org.example.game.single.Slots;
 
 import java.util.List;
 import java.util.Random;

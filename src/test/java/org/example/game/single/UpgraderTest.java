@@ -1,4 +1,4 @@
-package org.example.game;
+package org.example.game.single;
 
 import org.junit.jupiter.api.Test;
 

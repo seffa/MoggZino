@@ -1,6 +1,9 @@
-package org.example.game;
+package org.example.game.single;
 
 import org.example.Phrases;
+import org.example.game.common.BlackjackUtils;
+import org.example.game.core.InteractiveGame;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

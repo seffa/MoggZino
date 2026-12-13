@@ -1,4 +1,7 @@
-package org.example.game;
+package org.example.game.multi;
+
+import org.example.game.common.BlackjackUtils;
+import org.example.game.core.I_MultiplayerGame;
 
 import java.util.ArrayList;
 import java.util.Collections;

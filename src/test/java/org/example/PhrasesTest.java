@@ -1,6 +1,6 @@
 package org.example;
 
-import org.example.game.Symbol;
+import org.example.game.common.Symbol;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

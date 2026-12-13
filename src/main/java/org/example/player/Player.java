@@ -1,6 +1,6 @@
 package org.example.player;
 
-import org.example.game.InteractiveGame;
+import org.example.game.core.InteractiveGame;
 import org.example.hall.Level;
 import org.example.hall.Levels;
 import java.util.function.IntFunction;

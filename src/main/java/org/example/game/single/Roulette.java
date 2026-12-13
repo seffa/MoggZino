@@ -1,6 +1,9 @@
-package org.example.game;
+package org.example.game.single;
 
 import org.example.Phrases;
+import org.example.game.common.Color;
+import org.example.game.core.QuickGame;
+
 import java.util.Random;
 
 public class Roulette extends QuickGame {

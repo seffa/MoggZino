@@ -1,10 +1,10 @@
 package org.example.dialog;
 
 import org.example.Phrases;
-import org.example.game.Blackjack;
-import org.example.game.Game;
-import org.example.game.InteractiveGame;
-import org.example.game.QuickGame;
+import org.example.game.single.Blackjack;
+import org.example.game.core.Game;
+import org.example.game.core.InteractiveGame;
+import org.example.game.core.QuickGame;
 import org.example.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

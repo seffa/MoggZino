@@ -1,7 +1,7 @@
 package org.example.dialog;
 
 import org.example.Phrases;
-import org.example.game.Blackjack;
+import org.example.game.single.Blackjack;
 import org.example.player.Player;
 import org.junit.jupiter.api.Test;
 

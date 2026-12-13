@@ -1,7 +1,7 @@
 package org.example.hall;
 
-import org.example.game.RussianRoulette;
-import org.example.game.Roulette;
+import org.example.game.single.RussianRoulette;
+import org.example.game.single.Roulette;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

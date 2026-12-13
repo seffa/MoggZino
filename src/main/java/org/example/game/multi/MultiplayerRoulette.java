@@ -1,4 +1,8 @@
-package org.example.game;
+package org.example.game.multi;
+
+import org.example.game.common.Color;
+import org.example.game.core.I_MultiplayerGame;
+import org.example.game.single.Roulette;
 
 import java.util.HashMap;
 import java.util.List;

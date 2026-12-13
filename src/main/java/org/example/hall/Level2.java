@@ -1,9 +1,9 @@
 package org.example.hall;
 
-import org.example.game.Color;
-import org.example.game.QuickGame;
-import org.example.game.Roulette;
-import org.example.game.RussianRoulette; // <--- Добавили импорт
+import org.example.game.common.Color;
+import org.example.game.core.QuickGame;
+import org.example.game.single.Roulette;
+import org.example.game.single.RussianRoulette; // <--- Добавили импорт
 
 import java.util.List;
 import java.util.Random;

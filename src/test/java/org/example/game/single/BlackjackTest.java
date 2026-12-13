@@ -1,5 +1,6 @@
-package org.example.game;
+package org.example.game.single;
 
+import org.example.game.common.BlackjackUtils;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

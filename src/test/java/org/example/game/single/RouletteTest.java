@@ -1,5 +1,6 @@
-package org.example.game;
+package org.example.game.single;
 
+import org.example.game.common.Color;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;

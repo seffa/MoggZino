@@ -1,6 +1,7 @@
-package org.example.game;
+package org.example.game.single;
 
 import org.example.Phrases;
+import org.example.game.core.QuickGame;
 
 import java.util.Locale;
 import java.util.Random;

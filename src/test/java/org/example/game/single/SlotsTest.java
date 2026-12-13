@@ -1,12 +1,13 @@
-package org.example.game;
+package org.example.game.single;
 
+import org.example.game.common.Symbol;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Random;
 
-import static org.example.game.Symbol.*;
+import static org.example.game.common.Symbol.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SlotsTest {
