@@ -4,6 +4,8 @@ import org.example.dialog.BotResponse;
 import org.example.dialog.GameService;
 import org.example.player.Player;
 import org.example.player.Players;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.DefaultBotOptions;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -12,6 +14,7 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 
 public class MoggzinBot extends TelegramLongPollingBot {
 
+    private static final Logger log = LoggerFactory.getLogger(MoggzinBot.class);
     private final String uname;
     private final long adminId;
     private final BotSender sender;
@@ -30,26 +33,33 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
-        if (update.hasCallbackQuery()) {
-            handleCallback(update.getCallbackQuery());
-            return;
-        }
-        if (!update.hasMessage()) return;
+        try {
+            if (update.hasCallbackQuery()) {
+                handleCallback(update.getCallbackQuery());
+                return;
+            }
+            if (!update.hasMessage()) return;
 
-        Message msg = update.getMessage();
-        if (msg.hasVideoNote() || msg.hasVideo()) {
-            handleApology(msg);
-            return;
+            Message msg = update.getMessage();
+            if (msg.hasVideoNote() || msg.hasVideo()) {
+                handleApology(msg);
+                return;
+            }
+            if (!msg.hasText()) return;
+            handleText(msg);
+        } catch (Exception e) {
+            log.error("Ошибка при обработке апдейта", e);
         }
-        if (!msg.hasText()) return;
-        handleText(msg);
     }
 
     private void handleCallback(CallbackQuery cq) {
         sender.answerCallback(cq.getId());
 
         String data = cq.getData();
-        if (data == null || cq.getFrom() == null) return;
+        if (data == null || cq.getFrom() == null) {
+            log.warn("Получен callback без data или from: {}", cq);
+            return;
+        }
         if (!(cq.getMessage() instanceof Message msg) || !msg.isUserMessage()) return;
 
         Player player = players.get(cq.getFrom().getId());
@@ -75,7 +85,10 @@ public class MoggzinBot extends TelegramLongPollingBot {
     }
 
     private void sendResponse(long cid, BotResponse response) {
-        if (response.text() == null || response.text().isEmpty()) return;
+        if (response.text() == null || response.text().isEmpty()) {
+            log.warn("Получен пустой ответ для чата {}", cid);
+            return;
+        }
 
         if (response.keyboard() == null) {
             sender.sendText(cid, response.text());
@@ -92,6 +105,10 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
         if (!sender.forward(adminId, msg.getChatId(), msg.getMessageId())) {
             String fileId = msg.hasVideoNote() ? msg.getVideoNote().getFileId() : msg.getVideo().getFileId();
+            if (fileId == null) {
+                log.error("Не удалось получить fileId видео от игрока {}", player.userId());
+                return;
+            }
             sender.sendVideoNote(adminId, fileId);
         }
     }

@@ -6,13 +6,18 @@ import org.example.game.Game;
 import org.example.game.InteractiveGame;
 import org.example.game.QuickGame;
 import org.example.player.Player;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 public class GameService {
+
+    private static final Logger log = LoggerFactory.getLogger(GameService.class);
     private final Phrases ph = new Phrases();
 
     public BotResponse handleCallback(Player player, String data) {
+
         InteractiveGame activeGame = player.getActiveGame();
         if (activeGame != null) {
             if (activeGame.isFinished()) {
@@ -95,12 +100,15 @@ public class GameService {
         try {
             bet = Integer.parseInt(text);
         } catch (NumberFormatException e) {
+            log.warn("Игрок {} ввёл не число: '{}'", player.userId(), text);
             return new BotResponse(ph.GetError(), Keyboards.waitingForBet());
         }
+
         if (!player.canBet(bet)) return new BotResponse(ph.GetError());
 
         Game game = player.hall().create(id, player.option(), player.deposit());
         if (game == null) {
+            log.error("Игра '{}' не найдена в зале уровня {}", id, player.level());
             player.stopWaiting();
             return new BotResponse(ph.GetError(), Keyboards.waitingForBet());
         }
@@ -110,7 +118,11 @@ public class GameService {
             player.apply(quickGame.play(bet));
 
             String answer = quickGame.result() + "\nтвой депозит: " + player.deposit();
-            if (player.level() > before) answer += "\n\n" + levelUpText(player.level());
+            if (player.level() > before) {
+                answer += "\n\n" + levelUpText(player.level());
+                log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
+            }
+
             if (player.broke()) answer += "\n\n" + ph.GetDefeat();
 
             return new BotResponse(answer, keyboard(player));
@@ -138,7 +150,11 @@ public class GameService {
     }
 
     private BotResponse resetPlayer(Player player) {
-        if (player.reset()) return new BotResponse("Сброс. Депозит: " + player.deposit(), keyboard(player));
+        if (player.reset()) {
+            log.info("Игрок {} сделал сброс", player.userId());
+            return new BotResponse("Сброс. Депозит: " + player.deposit(), keyboard(player));
+        }
+
         String text = player.broke() ? ph.GetApologyRequest() : ph.GetResetLocked();
         return new BotResponse(text, keyboard(player));
     }
@@ -153,7 +169,10 @@ public class GameService {
         }
 
         Game probe = player.hall().create(id, null, player.deposit());
-        if (probe == null) return new BotResponse("Эта игра пока не готова");
+        if (probe == null) {
+            log.error("Игра '{}' не зарегистрирована", id);
+            return new BotResponse("Эта игра пока не готова");
+        }
 
         player.wait(id);
         return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
@@ -165,7 +184,10 @@ public class GameService {
             return new BotResponse("Сначала выбери игру", keyboard(player));
         }
         Game probe = player.hall().create(id, option, player.deposit());
-        if (probe == null) return new BotResponse(ph.GetError());
+        if (probe == null) {
+            log.error("Игра '{}' с опцией '{}' не найдена", id, option);
+            return new BotResponse(ph.GetError());
+        }
 
         player.wait(id, option);
         return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
