@@ -69,18 +69,22 @@ class MultiplayerRussianRouletteTest {
 
     @Test
     void testCalculateResults() {
-        MultiplayerRoulette game = new MultiplayerRoulette();
-        game.start(List.of(1L, 2L), Map.of(1L, 100, 2L, 200));
+        MultiplayerRussianRoulette game = null;
+        for (int i = 0; i < 100; i++) {
+            game = new MultiplayerRussianRoulette();
+            game.start(List.of(1L, 2L), Map.of(1L, 100, 2L, 200));
+            game.makeMove(1L, "pull");
+            if (game.isFinished()) break;
+        }
 
-        game.makeMove(1L, "color:красное");
-        game.makeMove(2L, "color:черное");
         assertTrue(game.isFinished());
 
         Map<Long, Integer> results = game.calculateResults();
         assertNotNull(results);
         assertEquals(2, results.size());
-        assertTrue(results.containsKey(1L));
-        assertTrue(results.containsKey(2L));
+
+        int sum = results.get(1L) + results.get(2L);
+        assertEquals(0, sum);
     }
 
     @Test
