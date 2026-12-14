@@ -1,5 +1,6 @@
 package org.example.game.multi;
 
+import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
 import org.example.game.core.MultiplayerGame;
 
@@ -22,6 +23,11 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     public String id() { return "mp_blackjack"; }
 
     @Override
+    public String rules() {
+        return new Phrases().GetBlackjack();
+    }
+
+    @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         this.player1Id = playerIds.get(0);
         this.player2Id = playerIds.get(1);
@@ -36,12 +42,21 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         this.dealerHand = new ArrayList<>();
 
         hand1.add(deck.remove(0));
-        hand2.add(deck.remove(0)); dealerHand.add(deck.remove(0));
+        hand2.add(deck.remove(0));
+        dealerHand.add(deck.remove(0));
         hand1.add(deck.remove(0));
-        hand2.add(deck.remove(0)); dealerHand.add(deck.remove(0));
+        hand2.add(deck.remove(0));
+        dealerHand.add(deck.remove(0));
 
         this.turn = 0;
         this.finished = false;
+    }
+
+    @Override
+    public List<String> actionsFor(long playerId) {
+        if (finished) return List.of();
+        if (playerId != getCurrentPlayerId()) return List.of();
+        return List.of("hit", "stand");
     }
 
     @Override
@@ -87,20 +102,44 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     @Override
     public Map<Long, Integer> calculateResults() {
         Map<Long, Integer> results = new HashMap<>();
+
+        int p1Score = BlackjackUtils.score(hand1);
+        int p2Score = BlackjackUtils.score(hand2);
         int dScore = BlackjackUtils.score(dealerHand);
+
+        boolean p1Bust = p1Score > 21;
+        boolean p2Bust = p2Score > 21;
         boolean dealerBust = dScore > 21;
 
-        results.put(player1Id, calculatePlayerResult(hand1, bet1, dealerBust, dScore));
-        results.put(player2Id, calculatePlayerResult(hand2, bet2, dealerBust, dScore));
-        return results;
-    }
+        // Кто обыграл дилера
+        boolean p1WinsVsDealer = !p1Bust && (dealerBust || p1Score > dScore);
+        boolean p2WinsVsDealer = !p2Bust && (dealerBust || p2Score > dScore);
 
-    private int calculatePlayerResult(List<Integer> hand, int bet, boolean dealerBust, int dScore) {
-        int pScore = BlackjackUtils.score(hand);
-        if (pScore > 21) return -bet;
-        if (dealerBust || pScore > dScore) return bet;
-        if (pScore < dScore) return -bet;
-        return 0;
+        int result1, result2;
+
+        if (p1WinsVsDealer && p2WinsVsDealer) {
+            // Оба обыграли дилера. Смотрим, кто ближе к 21.
+            if (p1Score > p2Score) {
+                result1 = bet2; result2 = -bet2;
+            } else if (p2Score > p1Score) {
+                result1 = -bet1; result2 = bet1;
+            } else {
+                result1 = 0; result2 = 0; // Одинаковые очки — ничья
+            }
+        } else if (p1WinsVsDealer) {
+            // Первый обыграл дилера, второй проиграл
+            result1 = bet2; result2 = -bet2;
+        } else if (p2WinsVsDealer) {
+            // Второй обыграл дилера, первый проиграл
+            result1 = -bet1; result2 = bet1;
+        } else {
+            // Оба проиграли дилеру (или оба перебрали)
+            result1 = -bet1; result2 = -bet2;
+        }
+
+        results.put(player1Id, result1);
+        results.put(player2Id, result2);
+        return results;
     }
 
     @Override
@@ -114,7 +153,11 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         if (finished) {
             sb.append("Карты дилера: ").append(BlackjackUtils.formatHand(dealerHand))
                     .append(" (Очки: ").append(BlackjackUtils.score(dealerHand)).append(")\n\n");
-            sb.append("Игра окончена. Ждем результатов...");
+
+            List<Integer> opponentHand = (playerId == player1Id) ? hand2 : hand1;
+            sb.append("Карты соперника: ").append(BlackjackUtils.formatHand(opponentHand))
+                    .append(" (Очки: ").append(BlackjackUtils.score(opponentHand)).append(")\n\n");
+            sb.append("Игра окончена.");
         } else {
             sb.append("Карта дилера: ").append(BlackjackUtils.cardName(dealerHand.get(0))).append(" [?]\n\n");
             if (getCurrentPlayerId() == playerId) {

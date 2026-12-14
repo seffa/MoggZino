@@ -31,7 +31,9 @@ class DueliGame implements MultiplayerGame {
 
     @Override
     public List<String> actionsFor(long playerId) {
-        return finished ? List.of() : List.of("go");
+        if (finished) return List.of();
+        if (playerId != getCurrentPlayerId()) return List.of();
+        return List.of("go");
     }
 
     @Override

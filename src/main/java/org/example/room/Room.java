@@ -57,9 +57,12 @@ public class Room {
         return ids;
     }
 
+    public boolean waiting() { return phase == Phase.OPEN && guestId == 0; }
+
     public void join(long userId, long now) {
         if (phase != Phase.OPEN) throw new IllegalStateException("комната уже занята");
         if (userId == hostId) throw new IllegalArgumentException("нельзя играть с самим собой");
+        if (guestId != 0) throw new IllegalStateException("комната уже занята");
         guestId = userId;
         deadline = now + TURN_TTL;
     }

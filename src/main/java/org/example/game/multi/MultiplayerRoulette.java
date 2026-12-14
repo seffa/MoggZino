@@ -1,9 +1,11 @@
 package org.example.game.multi;
 
+import org.example.Phrases;
 import org.example.game.common.Color;
 import org.example.game.core.MultiplayerGame;
 import org.example.game.single.Roulette;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,11 @@ public class MultiplayerRoulette implements MultiplayerGame {
     public String id() { return "mp_roulette"; }
 
     @Override
+    public String rules() {
+        return new Phrases().GetRoulette();
+    }
+
+    @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         this.player1Id = playerIds.get(0);
         this.player2Id = playerIds.get(1);
@@ -29,8 +36,30 @@ public class MultiplayerRoulette implements MultiplayerGame {
 
         this.color1 = null;
         this.color2 = null;
-
         this.finished = false;
+    }
+
+    @Override
+    public List<String> actionsFor(long playerId) {
+        if (finished) return List.of();
+        if (playerId != player1Id && playerId != player2Id) return List.of();
+
+        List<String> actions = new ArrayList<>();
+
+        // Первый игрок может выбрать любой цвет
+        if (color1 == null && playerId == player1Id) {
+            actions.add("color:красное");
+            actions.add("color:черное");
+            actions.add("color:зеро");
+        }
+        // Второй игрок не может выбрать то же, что и первый
+        else if (color2 == null && playerId == player2Id && color1 != null) {
+            if (!color1.equals(Color.RED)) actions.add("color:красное");
+            if (!color1.equals(Color.BLACK)) actions.add("color:черное");
+            if (!color1.equals(Color.ZERO)) actions.add("color:зеро");
+        }
+
+        return actions;
     }
 
     @Override
@@ -44,8 +73,11 @@ public class MultiplayerRoulette implements MultiplayerGame {
         if (color == null) return false;
 
         if (playerId == player1Id) {
+            if (color1 != null) return false;
             this.color1 = color;
         } else if (playerId == player2Id) {
+            if (color2 != null) return false;
+            if (color1 != null && color1.equals(color)) return false;
             this.color2 = color;
         } else {
             return false;
@@ -70,22 +102,61 @@ public class MultiplayerRoulette implements MultiplayerGame {
     @Override
     public Map<Long, Integer> calculateResults() {
         Map<Long, Integer> results = new HashMap<>();
-        results.put(player1Id, Roulette.payout(winningNumber, color1, bet1));
-        results.put(player2Id, Roulette.payout(winningNumber, color2, bet2));
+
+        Color winningColor = Color.of(winningNumber);
+
+        boolean p1Wins = color1.equals(winningColor);
+        boolean p2Wins = color2.equals(winningColor);
+
+        int result1, result2;
+
+        if (p1Wins && !p2Wins) {
+            // Первый угадал, второй нет
+            result1 = bet2;
+            result2 = -bet2;
+        } else if (p2Wins && !p1Wins) {
+            // Второй угадал, первый нет
+            result1 = -bet1;
+            result2 = bet1;
+        } else if (p1Wins && p2Wins) {
+            // Оба угадали
+            result1 = 0;
+            result2 = 0;
+        } else {
+            // Оба не угадали
+            result1 = -bet1;
+            result2 = -bet2;
+        }
+
+        results.put(player1Id, result1);
+        results.put(player2Id, result2);
         return results;
     }
 
     @Override
     public String getStateFor(long playerId) {
         if (!finished) {
-            return "Выбери цвет: красное, черное или зеро. Жми кнопку.";
+            Color myColor = (playerId == player1Id) ? color1 : color2;
+            Color opponentColor = (playerId == player1Id) ? color2 : color1;
+
+            if (myColor == null) {
+                return "Выбери цвет: красное, черное или зеро. Жми кнопку.";
+            } else if (opponentColor == null) {
+                return "Ты выбрал " + myColor.text() + ". Ждём выбора соперника...";
+            } else {
+                return "Оба выбрали. Крутим колесо...";
+            }
         }
 
         String wheelResult = Roulette.resultText(winningNumber);
         Color myColor = (playerId == player1Id) ? color1 : color2;
-        int myBet = (playerId == player1Id) ? bet1 : bet2;
-        int myResult = Roulette.payout(winningNumber, myColor, myBet);
+        Color opponentColor = (playerId == player1Id) ? color2 : color1;
+        int myResult = (playerId == player1Id) ?
+                calculateResults().get(player1Id) :
+                calculateResults().get(player2Id);
 
-        return wheelResult + "\n\nТы поставил на " + myColor.text() + ". Результат: " + myResult;
+        return wheelResult + "\n\n" +
+                "Ты ставил на " + myColor.text() + ", соперник на " + opponentColor.text() + "\n" +
+                "Твой результат: " + (myResult > 0 ? "+" : "") + myResult;
     }
 }

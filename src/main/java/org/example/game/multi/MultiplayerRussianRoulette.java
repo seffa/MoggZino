@@ -1,5 +1,6 @@
 package org.example.game.multi;
 
+import org.example.Phrases;
 import org.example.game.core.MultiplayerGame;
 import org.example.game.single.RussianRoulette;
 
@@ -20,6 +21,11 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
     public String id() { return "mp_russian_roulette"; }
 
     @Override
+    public String rules() {
+        return new Phrases().GetRussianRoulette();
+    }
+
+    @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         this.player1Id = playerIds.get(0);
         this.player2Id = playerIds.get(1);
@@ -29,6 +35,13 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         this.bullets = RussianRoulette.generateBullets(ThreadLocalRandom.current());
         this.currentTurn = 0;
         this.finished = false;
+    }
+
+    @Override
+    public List<String> actionsFor(long playerId) {
+        if (finished) return List.of();
+        if (playerId != getCurrentPlayerId()) return List.of();
+        return List.of("pull");
     }
 
     @Override
@@ -65,8 +78,9 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         int loserBet = (loserId == player1Id) ? bet1 : bet2;
         int winnerBet = (winnerId == player1Id) ? bet1 : bet2;
 
-        results.put(loserId, RussianRoulette.payout(loserBet, false));
-        results.put(winnerId, winnerBet);
+        // проигравший теряет ставку, победитель забирает ставку проигравшего
+        results.put(loserId, -loserBet);
+        results.put(winnerId, loserBet);
 
         return results;
     }
@@ -74,8 +88,17 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
     @Override
     public String getStateFor(long playerId) {
         if (finished) {
-            return RussianRoulette.resultText(bullets, false, 0);
+            long loserId = getCurrentPlayerId();
+            long winnerId = (loserId == player1Id) ? player2Id : player1Id;
+            int loserBet = (loserId == player1Id) ? bet1 : bet2;
+
+            if (playerId == winnerId) {
+                return "💥 Соперник подстрелился! Ты забрал " + loserBet + " фишек.";
+            } else {
+                return "💥 Ты подстрелился. Соперник забрал " + loserBet + " фишек.";
+            }
         }
+
         if (getCurrentPlayerId() == playerId) {
             return "Револьвер у твоей головы. В барабане " + bullets + " патронов. Жми 'Выстрелить'.";
         } else {

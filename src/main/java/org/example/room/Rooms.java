@@ -43,7 +43,7 @@ public class Rooms {
     public boolean join(Room room, long userId) {
         if (byPlayer.containsKey(userId)) return false;
         synchronized (room) {
-            if (room.phase() != Room.Phase.OPEN || room.has(userId)) return false;
+            if (room.phase() != Room.Phase.OPEN || room.has(userId) || room.guestId() != 0) return false;
             room.join(userId, clock.getAsLong());
             byPlayer.put(userId, room.id());
             return true;
@@ -53,7 +53,7 @@ public class Rooms {
     public List<Room> open() {
         List<Room> list = new ArrayList<>();
         for (Room room : rooms.values()) {
-            if (room.phase() == Room.Phase.OPEN) list.add(room);
+            if (room.waiting()) list.add(room);
         }
         return list;
     }
