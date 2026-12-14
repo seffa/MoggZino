@@ -1,5 +1,6 @@
 package org.example.hall;
 
+import org.example.game.core.GameFactory;
 import org.example.game.single.Blackjack;
 import org.example.game.single.Upgrader;
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class Level3Test {
 
-    private final Level hall = new Level3(new Random(1));
+    Level hall = Levels.create(3, new GameFactory(new Random()));
 
     @Test
     void numberIsThree() { assertEquals(3, hall.number()); }

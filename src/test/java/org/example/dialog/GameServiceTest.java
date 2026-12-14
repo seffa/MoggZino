@@ -1,6 +1,7 @@
 package org.example.dialog;
 
 import org.example.Phrases;
+import org.example.game.core.GameFactory;
 import org.example.game.single.Blackjack;
 import org.example.player.Player;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ class GameServiceTest {
     private final org.example.dialog.GameService service = new GameService();
     private final Phrases ph = new Phrases();
 
-    private Player player() { return new Player(1L, new Random(7)); }
+    private Player player() { return new Player(1L, new GameFactory(new Random(7))); }
 
     private Blackjack rigged() {
         Blackjack game = new Blackjack(new Random(1), new ArrayList<>(), new ArrayList<>(),

@@ -1,5 +1,6 @@
 package org.example.hall;
 
+import org.example.game.core.GameFactory;
 import org.example.game.single.RussianRoulette;
 import org.example.game.single.Roulette;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class Level2Test {
 
-    private final Level hall = new Level2(new Random(1));
+    Level hall = Levels.create(2, new GameFactory(new Random()));
 
     @Test
     void numberIsTwo() { assertEquals(2, hall.number()); }

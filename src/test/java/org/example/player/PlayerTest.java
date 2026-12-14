@@ -1,6 +1,7 @@
 package org.example.player;
 
 import org.example.game.core.Game;
+import org.example.game.core.GameFactory;
 import org.example.game.core.QuickGame;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTest {
 
-    private Player player() { return new Player(1L, new Random(7)); }
+    private Player player() { return new Player(1L, new GameFactory(new Random(7))); }
 
     @Test
     void startsWithHundred() { assertEquals(100, player().deposit()); }

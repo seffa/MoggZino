@@ -1,16 +1,16 @@
 package org.example.player;
 
 import org.example.game.core.InteractiveGame;
+import org.example.game.core.GameFactory;
 import org.example.hall.Level;
 import org.example.hall.Levels;
 import java.util.function.IntFunction;
-import java.util.Random;
 
 public class Player {
     public static final int START_DEPOSIT = 100;
 
     private final long userId;
-    private final Random random;
+    private final GameFactory factory;
     private int deposit = START_DEPOSIT;
     private Level hall;
     private String waiting;
@@ -18,11 +18,10 @@ public class Player {
     private boolean apology;
     private InteractiveGame activeGame;
 
-
-    public Player(long userId, Random random) {
+    public Player(long userId, GameFactory factory) {
         this.userId = userId;
-        this.random = random;
-        hall = Levels.create(1, random);
+        this.factory = factory;
+        hall = Levels.create(1, factory);
     }
 
     public long userId() { return userId; }
@@ -69,7 +68,7 @@ public class Player {
     public boolean reset() {
         if (!canReset()) return false;
         deposit = START_DEPOSIT;
-        hall = Levels.create(1, random);
+        hall = Levels.create(1, factory);
         stopWaiting();
         apology = false;
         activeGame = null;
@@ -77,12 +76,13 @@ public class Player {
     }
 
     private void promote() {
-        Level next = Levels.create(hall.number() + 1, random);
+        Level next = Levels.create(hall.number() + 1, factory);
         while (next != null && deposit >= next.threshold()) {
             hall = next;
-            next = Levels.create(hall.number() + 1, random);
+            next = Levels.create(hall.number() + 1, factory);
         }
     }
+
     public synchronized int processGame(int bet, IntFunction<Integer> gameLogic) {
         if (!canBet(bet)) {
             return 0; // ставка не прошла
