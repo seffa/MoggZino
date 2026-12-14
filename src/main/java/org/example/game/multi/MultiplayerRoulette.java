@@ -1,7 +1,7 @@
 package org.example.game.multi;
 
 import org.example.game.common.Color;
-import org.example.game.core.I_MultiplayerGame;
+import org.example.game.core.MultiplayerGame;
 import org.example.game.single.Roulette;
 
 import java.util.HashMap;
@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class MultiplayerRoulette implements I_MultiplayerGame {
+public class MultiplayerRoulette implements MultiplayerGame {
 
     private long player1Id, player2Id;
     private int bet1, bet2;

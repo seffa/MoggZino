@@ -1,6 +1,6 @@
 package org.example.game.multi;
 
-import org.example.game.core.I_MultiplayerGame;
+import org.example.game.core.MultiplayerGame;
 import org.example.game.single.RussianRoulette;
 
 import java.util.HashMap;
@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class MultiplayerRussianRoulette implements I_MultiplayerGame {
+public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     private long player1Id, player2Id;
     private int bet1, bet2;

@@ -1,7 +1,7 @@
 package org.example.game.multi;
 
 import org.example.game.common.BlackjackUtils;
-import org.example.game.core.I_MultiplayerGame;
+import org.example.game.core.MultiplayerGame;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MultiplayerBlackjack implements I_MultiplayerGame {
+public class MultiplayerBlackjack implements MultiplayerGame {
 
     private List<Integer> deck;
     private List<Integer> hand1, hand2, dealerHand;
@@ -35,9 +35,9 @@ public class MultiplayerBlackjack implements I_MultiplayerGame {
         this.hand2 = new ArrayList<>();
         this.dealerHand = new ArrayList<>();
 
-        hand1.add(deck.remove(0)); dealerHand.add(deck.remove(0));
+        hand1.add(deck.remove(0));
         hand2.add(deck.remove(0)); dealerHand.add(deck.remove(0));
-        hand1.add(deck.remove(0)); dealerHand.add(deck.remove(0));
+        hand1.add(deck.remove(0));
         hand2.add(deck.remove(0)); dealerHand.add(deck.remove(0));
 
         this.turn = 0;
