@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-public class Blackjack extends InteractiveGame {
+public class    Blackjack extends InteractiveGame {
     private final List<Integer> deck = new ArrayList<>();
     private final List<Integer> playerHand = new ArrayList<>();
     private final List<Integer> dealerHand = new ArrayList<>();
