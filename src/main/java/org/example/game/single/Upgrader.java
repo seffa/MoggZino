@@ -22,6 +22,7 @@ public class Upgrader extends QuickGame {
         this(random, currentBalance, target, random.nextInt(ROLL_RANGE));
     }
 
+    /**  шанс успеха - отношение баланса к цели */
     public Upgrader(Random random, int currentBalance, int target, int forcedRoll) {
         super(random);
         this.currentBalance = currentBalance;
@@ -31,6 +32,7 @@ public class Upgrader extends QuickGame {
 
     @Override public String id() { return "upgrader"; }
     @Override public String rules() { return new Phrases().GetUpgrader(); }
+
 
 
     public static double calculateMultiplier(int currentBalance, int target, int bet) {
@@ -45,6 +47,7 @@ public class Upgrader extends QuickGame {
         return roll < chance * ROLL_RANGE;
     }
 
+    /**  цель достигнута , иначе минус ставка */
     @Override
     public int play(int bet) {
         this.bet = bet;
@@ -56,6 +59,7 @@ public class Upgrader extends QuickGame {
         return -bet;
     }
 
+    /** Показ исхода апгрейда было -> стало */
     @Override
     public String result() {
         double chance = calculateChance(multiplier);

@@ -19,6 +19,7 @@ public class Phrases {
     private String ApologyNotNeeded;
     private String ResetLocked;
 
+    /** нaполняет все тексты бота. тут только строки, никакой логики */
     public Phrases(){
         Help = "ПРАВИЛА ИГРЫ\n\n" +
                 "Управление через кнопки под сообщениями.\n\n" +
@@ -132,13 +133,11 @@ public class Phrases {
         Defeat = "ДЕПОЗИТ = 0\n\n" +
                 "Ты проиграл.\n\n" +
                 "Чтобы начать заново:\n" +
-                "1. Пришли кружок (видеосообщение) с извинениями за проигрыш.\n" +
-                "2. Нажми кнопку Сброс.\n\n" +
-                "Кружок увидит администратор бота.";
+                "1. Пришли кружок с извинениями за проигрыш.\n" +
+                "2. Нажми кнопку Сброс.\n\n";
 
         ApologyRequest = "Сброс пока закрыт.\n\n" +
-                "Пришли кружок с извинениями за проигрыш, потом нажми Сброс.\n" +
-                "Кружок увидит администратор бота.";
+                "Пришли кружок с извинениями за проигрыш, потом нажми Сброс";
 
         ApologyAccepted = "Извинения приняты ✅\n\n" +
                 "Теперь нажми Сброс: депозит вернётся к 100, зал — к первому.";
@@ -154,22 +153,55 @@ public class Phrases {
                 "Ты обыграл казино.\n";
     }
 
+    /** справкa по кнопкaм и залам */
     public String GetHelp(){ return Help; }
+
+    /** приветствие с плейсхолдерaми: депозит, зал, игры. подставляем в сервисе */
     public String GetGreeting(){ return Greeting; }
+
+    /** текст перехода во второй зал */
     public String GetRulesLevel2(){ return RulesLevel2; }
+
+    /** текст перехода в третий зал */
     public String GetRulesLevel3(){ return RulesLevel3; }
+
+    /** правила костей */
     public String GetRulesBones(){ return Bones; }
+
+    /** правила слотов */
     public String GetSlots(){ return Slots; }
+
+    /** правила рулетки */
     public String GetRoulette(){ return Roulette; }
+
+    /** правила русской рулетки */
     public String GetRussianRoulette(){ return RussianRoulette; }
+
+    /** правила блэкджека */
     public String GetBlackjack(){ return Blackjack; }
+
+    /** правила апгрейдера */
     public String GetUpgrader(){ return Upgrader; }
+
+    /** общий текст на кривой ввод */
     public String GetError(){ return Error; }
+
+    /** текст проигрыша: депозит ноль, нужен кружок и сброс */
     public String GetDefeat() {return Defeat; }
+
+    /** текст финальной победы */
     public String GetWin(){return Win; }
+
+    /** просьбa прислать кружок, покa сброс закрыт */
     public String GetApologyRequest(){ return ApologyRequest; }
+
+    /** извинения приняты, жми сброс */
     public String GetApologyAccepted(){ return ApologyAccepted; }
+
+    /** кружок нужен только после проигрыша, сейчас играй */
     public String GetApologyNotNeeded(){ return ApologyNotNeeded; }
+
+    /** сброс только при нуле, пока есть фишки играй */
     public String GetResetLocked(){ return ResetLocked; }
 }
 

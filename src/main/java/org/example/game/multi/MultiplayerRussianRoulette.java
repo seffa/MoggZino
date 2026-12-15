@@ -25,6 +25,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     public MultiplayerRussianRoulette() { this(new Random()); }
 
+    /** 1 патрон, 1 прокрут: позиция пули фиксируется в start, дальше выстрелы идут по порядку */
     public MultiplayerRussianRoulette(Random random) { this(random, null); }
 
     public MultiplayerRussianRoulette(Random random, Integer bullet) {
@@ -36,6 +37,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     @Override public String rules() { return new Phrases().GetRussianRoulette(); }
 
+    /** кладет пулю в рандом патронник 1..6 и передаёт ход первому игроку */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         if (playerIds.size() != 2) throw new IllegalArgumentException("нужно ровно два игрока");
@@ -50,12 +52,14 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         finished = false;
     }
 
+    /** выбор тому, чей сейчас ход */
     @Override
     public List<String> actionsFor(long playerId) {
         if (finished || playerId != getCurrentPlayerId()) return List.of();
         return List.of("pull", "fold");
     }
 
+    /** выстрел: попал - луз, иначе ход переходит; сдаться - поражение */
     @Override
     public boolean makeMove(long playerId, String action) {
         if (finished || playerId != getCurrentPlayerId()) return false;
@@ -77,6 +81,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         return true;
     }
 
+    /** Чей ход */
     @Override
     public long getCurrentPlayerId() {
         if (finished) return -1;
@@ -85,6 +90,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     @Override public boolean isFinished() { return finished; }
 
+    /** дельты без рейка: проигравший теряет ставку, соперник забирает */
     @Override
     public Map<Long, Integer> calculateResults() {
         if (!finished) throw new IllegalStateException("партия не закончена");
@@ -97,6 +103,8 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         return results;
     }
 
+
+    /** номер текущей гильзы? из 6 и сколько попыток уже было */
     @Override
     public String getStateFor(long playerId) {
         if (playerId != player1Id && playerId != player2Id) return "Ты не в этой партии.";
@@ -108,7 +116,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
                     : "💥 Соперник подстрелился! Ты забрал " + loserBet + " фишек.";
         }
 
-        String head = "Камора " + chamber + " из " + CHAMBERS + ". Барабан крутили один раз, патрон один.";
+        String head = "Камера барабана" + chamber + " из " + CHAMBERS + ". Барабан крутили один раз, патрон один.";
         if (chamber > 1) head += "\nПредыдущие " + (chamber - 1) + " — щелчок.";
 
         return playerId == getCurrentPlayerId()

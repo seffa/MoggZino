@@ -27,6 +27,7 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         return new Phrases().GetBlackjack();
     }
 
+    /** тасует колоду и раздаёт по две карты игрокам и дилеру */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         this.player1Id = playerIds.get(0);
@@ -52,6 +53,8 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         this.finished = false;
     }
 
+
+    /** еще и стоп текущему игроку */
     @Override
     public List<String> actionsFor(long playerId) {
         if (finished) return List.of();
@@ -59,6 +62,8 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         return List.of("hit", "stand");
     }
 
+
+    /** добирает карту или передаёт ход; после второго игрока дилер добирает до 17 */
     @Override
     public boolean makeMove(long playerId, String action) {
         if (finished) return false;
@@ -89,6 +94,8 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         }
     }
 
+
+    /** чей ход: первый, второй */
     @Override
     public long getCurrentPlayerId() {
         if (turn == 0) return player1Id;
@@ -99,6 +106,7 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     @Override
     public boolean isFinished() { return finished; }
 
+    /** сначала сравнение с дилером, затем между игроками; оба проиграли дилеру - банк казино */
     @Override
     public Map<Long, Integer> calculateResults() {
         Map<Long, Integer> results = new HashMap<>();
@@ -142,6 +150,7 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         return results;
     }
 
+    /** свои карты всегда, карты дилера и соперник после конца партии */
     @Override
     public String getStateFor(long playerId) {
         StringBuilder sb = new StringBuilder();

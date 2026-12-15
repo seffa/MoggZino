@@ -16,15 +16,19 @@ public class Rooms {
     private final LongSupplier clock;
     private final Random random;
 
+    /** текущее время хранилища - чтоб сервис не заводил вторые часы */
     public long now() { return clock.getAsLong(); }
 
+    /** хранилище с системными часами и обычным генератором */
     public Rooms() { this(System::currentTimeMillis, new Random()); }
 
+    /** хранилище с заданными часами и генератором фор тест */
     public Rooms(LongSupplier clock, Random random) {
         this.clock = clock;
         this.random = random;
     }
 
+    /** создаёт комнату: один игрок не может держать две, ставка не ниже минимальной */
     public Room create(long hostId, int ante, String gameId) {
         if (byPlayer.containsKey(hostId)) throw new IllegalStateException("ты уже в дуэли");
         if (ante < Room.MIN_ANTE) throw new IllegalArgumentException("ставка меньше " + Room.MIN_ANTE);
@@ -35,13 +39,16 @@ public class Rooms {
         return room;
     }
 
+    /** Комната по коду */
     public Room byId(String id) { return rooms.get(id); }
 
+    /** комната игрока */
     public Room of(long userId) {
         String id = byPlayer.get(userId);
         return id == null ? null : rooms.get(id);
     }
 
+    /** вход соперника под локом комнаты: влезает ровно один */
     public boolean join(Room room, long userId) {
         if (byPlayer.containsKey(userId)) return false;
         synchronized (room) {
@@ -52,6 +59,7 @@ public class Rooms {
         }
     }
 
+    /** открытые комнаты для лобби */
     public List<Room> open() {
         List<Room> list = new ArrayList<>();
         for (Room room : rooms.values()) {
@@ -60,11 +68,13 @@ public class Rooms {
         return list;
     }
 
+    /** удаляет комнату и снимает обоих игроков */
     public void remove(Room room) {
         rooms.remove(room.id());
         for (long userId : room.playerIds()) byPlayer.remove(userId);
     }
 
+    /** проходит по всем комнатам и закрывает протухшие; вызывается на каждом апдейте бота */
     public List<Room> sweep() {
         long now = clock.getAsLong();
         List<Room> closed = new ArrayList<>();
@@ -79,8 +89,10 @@ public class Rooms {
         return closed;
     }
 
+    /** сколько комнат в памяти */
     public int count() { return rooms.size(); }
 
+    /** генерирует короткий код без похожих символов */
     private String newId() {
         while (true) {
             StringBuilder id = new StringBuilder();

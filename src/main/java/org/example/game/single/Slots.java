@@ -10,6 +10,8 @@ public class Slots extends QuickGame {
     private static final int REELS = 3;
     private final Symbol[] spin = new Symbol[REELS];
 
+
+    /** крутит три барабана по весам символов */
     public Slots(Random random) {
         super(random);
         for (int i = 0; i < REELS; i++) spin[i] = Symbol.pick(random);
@@ -18,6 +20,7 @@ public class Slots extends QuickGame {
     @Override public String id() { return "slots"; }
     @Override public String rules() { return new Phrases().GetSlots(); }
 
+    /** три одинаковых — ставка на множитель символа, два-ноль, все разные-минус ставка. */
     public static int payout(Symbol[] spin, int bet) {
         int best = 1;
         for (Symbol symbol : spin) {
@@ -32,6 +35,7 @@ public class Slots extends QuickGame {
         return -bet;
     }
 
+    /** расклад стр чз | */
     public static String text(Symbol[] spin) {
         StringBuilder line = new StringBuilder();
         for (Symbol symbol : spin) {

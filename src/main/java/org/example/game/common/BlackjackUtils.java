@@ -5,6 +5,8 @@ import java.util.List;
 
 public class BlackjackUtils {
 
+
+    /** собирает колоду 52 карты: 13 рангов × 4 масти */
     public static List<Integer> createDeck() {
         List<Integer> deck = new ArrayList<>();
         for (int i = 1; i <= 13; i++) {
@@ -15,6 +17,7 @@ public class BlackjackUtils {
         return deck;
     }
 
+    /** считает очки руки: туз 11, картинки 10; тузы понижаются до 1, пока сумма выше 21. */
     public static int score(List<Integer> hand) {
         int sum = 0, aces = 0;
         for (int card : hand) {
@@ -29,6 +32,7 @@ public class BlackjackUtils {
         return sum;
     }
 
+    /** рука для удобного показа строкой */
     public static String formatHand(List<Integer> hand) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < hand.size(); i++) {
@@ -38,6 +42,7 @@ public class BlackjackUtils {
         return sb.toString();
     }
 
+    /** имя карты, либо номинал */
     public static String cardName(int card) {
         return switch (card) {
             case 1 -> "A";

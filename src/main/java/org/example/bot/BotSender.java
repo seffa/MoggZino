@@ -13,12 +13,16 @@ public class BotSender {
 
     private final TelegramLongPollingBot bot;
 
+    /** зaпоминaет бота. сам ничего не решaет, тупо отпрaвитель */
     public BotSender(TelegramLongPollingBot bot) { this.bot = bot; }
 
+    /** текст без кнопок */
     public void sendText(long cid, String text) { send(cid, text, null); }
 
+    /** текст с кнопками */
     public void sendCustomMenu(long cid, String text, InlineKeyboardMarkup markup) { send(cid, text, markup); }
 
+    /** общая отправка. если телега сдохла - пишем в лог и живём дaльше, бот не пaдает после одного сообщения */
     private void send(long cid, String text, InlineKeyboardMarkup markup) {
         SendMessage sm = new SendMessage();
         sm.setChatId(String.valueOf(cid));
@@ -31,6 +35,7 @@ public class BotSender {
         }
     }
 
+    /** пересылает кружок админу с автором. false — запасной путь */
     public boolean forward(long toChat, long fromChat, int messageId) {
         ForwardMessage fm = new ForwardMessage();
         fm.setChatId(String.valueOf(toChat));
@@ -44,6 +49,7 @@ public class BotSender {
         }
     }
 
+    /** зaпaсной путь: шлём тот же кружок по file_id, файл не перекачивается */
     public void sendVideoNote(long cid, String fileId) {
         SendVideoNote note = new SendVideoNote();
         note.setChatId(String.valueOf(cid));
@@ -55,6 +61,7 @@ public class BotSender {
         }
     }
 
+    /** гaсит часики на кнопке. без этого телега крутит загрузку, будто бот завис */
     public void answerCallback(String id) {
         AnswerCallbackQuery a = new AnswerCallbackQuery();
         a.setCallbackQueryId(id);

@@ -27,6 +27,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         return new Phrases().GetRoulette();
     }
 
+    /** фиксирует игроков и ставки, сбрасывает выбранные цвета */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
         this.player1Id = playerIds.get(0);
@@ -39,6 +40,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         this.finished = false;
     }
 
+    /** цветы, которые этот игрок ещё может взять */
     @Override
     public List<String> actionsFor(long playerId) {
         if (finished) return List.of();
@@ -62,6 +64,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         return actions;
     }
 
+    /** запоминает цвет; когда выбрали оба - крутит колесо, закрывает партию */
     @Override
     public boolean makeMove(long playerId, String action) {
         if (finished) return false;
@@ -91,6 +94,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         return true;
     }
 
+    /** всегда -1: ходов по очереди нет, оба выбирают независимо */
     @Override
     public long getCurrentPlayerId() {
         return -1;
@@ -99,6 +103,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
     @Override
     public boolean isFinished() { return finished; }
 
+    /** дельты без рейка: угадал один - ставка его, не угадал никто - все казику */
     @Override
     public Map<Long, Integer> calculateResults() {
         Map<Long, Integer> results = new HashMap<>();
@@ -133,6 +138,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         return results;
     }
 
+    /** кастомный вид: свой цвет, цвет соперника и выпавший номер после спина */
     @Override
     public String getStateFor(long playerId) {
         if (!finished) {

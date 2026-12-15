@@ -18,12 +18,14 @@ public class    Blackjack extends InteractiveGame {
     private boolean finished;
     private String message;
 
+    /** тасует колоду перед раздачей */
     public Blackjack(Random random) {
         super(random);
         this.deck.addAll(BlackjackUtils.createDeck());
         Collections.shuffle(this.deck, random);
     }
 
+    /** готовые руки и порядок колоды, без случайности */
     public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deck) {
         super(random);
         this.playerHand.addAll(playerHand);
@@ -31,6 +33,7 @@ public class    Blackjack extends InteractiveGame {
         this.deck.addAll(deck);
     }
 
+    /** раздаёт по две карты и закрывает раунд, если у кого то 21 */
     @Override
     public void start(int bet) {
         this.bet = bet;
@@ -60,6 +63,7 @@ public class    Blackjack extends InteractiveGame {
         }
     }
 
+    /** добирает карту игроку  перебор мнгновенное поражение */
     @Override
     public void hit() {
         if (finished) return;
@@ -71,6 +75,7 @@ public class    Blackjack extends InteractiveGame {
         }
     }
 
+    /** дилер добирает до 17 и сравнивает очки */
     @Override
     public void stand() {
         if (finished) return;
@@ -96,11 +101,17 @@ public class    Blackjack extends InteractiveGame {
         finished = true;
     }
 
+
+    /** true, когда исход определён */
     @Override public boolean isFinished() { return finished; }
+
+    /** дельта: блэкджек 3:2, победа/поражение - ставка, ничья - ноль */
     @Override public int getDelta() { return delta; }
+
     @Override public String id() { return "blackjack"; }
     @Override public String rules() { return new Phrases().GetBlackjack(); }
 
+    /** стол: свои карты всегда, карты дилера целиком - только после раунда */
     @Override
     public String state() {
         StringBuilder sb = new StringBuilder();

@@ -5,16 +5,16 @@ import org.example.game.core.MultiplayerGame;
 import java.util.List;
 import java.util.Map;
 
-class DueliGame implements MultiplayerGame {
+class StubDuelGame implements MultiplayerGame {
 
     private final Map<Long, Integer> deltas;
     private final boolean instant;
     private boolean finished;
     private long firstId, secondId;
 
-    DueliGame(Map<Long, Integer> deltas) { this(deltas, false); }
+    StubDuelGame(Map<Long, Integer> deltas) { this(deltas, false); }
 
-    DueliGame(Map<Long, Integer> deltas, boolean instant) {
+    StubDuelGame(Map<Long, Integer> deltas, boolean instant) {
         this.deltas = deltas;
         this.instant = instant;
     }

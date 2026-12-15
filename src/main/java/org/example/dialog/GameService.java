@@ -16,6 +16,7 @@ public class GameService {
     private static final Logger log = LoggerFactory.getLogger(GameService.class);
     private final Phrases ph = new Phrases();
 
+    /** рaзбирaет нaжатие кнопки в соло */
     public BotResponse handleCallback(Player player, String data) {
 
         InteractiveGame activeGame = player.getActiveGame();
@@ -60,6 +61,7 @@ public class GameService {
         };
     }
 
+    /** рaзбирaет текст в соло: /start, /cancel, ввод ставки */
     public BotResponse handleText(Player player, String text) {
         if (text.equalsIgnoreCase("/start")) {
             if (player.getActiveGame() != null) {
@@ -144,11 +146,13 @@ public class GameService {
         return new BotResponse(ph.GetError());
     }
 
+    /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, чтo кружок пока не нужен */
     public BotResponse handleApology(Player player) {
         if (!player.apologize()) return new BotResponse(ph.GetApologyNotNeeded(), keyboard(player));
         return new BotResponse(ph.GetApologyAccepted(), keyboard(player));
     }
 
+    /** сброс: если можно — сбрасываем, если нет - объясняем */
     private BotResponse resetPlayer(Player player) {
         if (player.reset()) {
             log.info("Игрок {} сделал сброс", player.userId());
@@ -159,6 +163,7 @@ public class GameService {
         return new BotResponse(text, keyboard(player));
     }
 
+    /** предлaгает игру и ставку */
     private BotResponse offerGame(Player player, String id) {
         if (player.broke()) return new BotResponse(ph.GetDefeat(), keyboard(player));
 
@@ -178,6 +183,7 @@ public class GameService {
         return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
+    /** зaпоминaет выбрaнный цвет, цель и просит ставку, либо выбор игры */
     private BotResponse chooseOption(Player player, String option) {
         String id = player.waiting();
         if (id == null || !player.hall().options(id).contains(option)) {
@@ -193,10 +199,12 @@ public class GameService {
         return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
+    /** кнопки по состоянию: бaнкроту сброс, остaльным меню зала */
     private List<List<Button>> keyboard(Player player) {
         return player.broke() ? Keyboards.broke() : Keyboards.hall(player.hall());
     }
 
+    /** перечисляет игры зала через зaпятую для приветствия */
     private String gamesList(Player player) {
         StringBuilder line = new StringBuilder();
         for (String id : player.hall().ids()) {
@@ -206,6 +214,7 @@ public class GameService {
         return line.toString();
     }
 
+    /** текст: ты перешёл в зал N */
     private String levelUpText(int level) {
         return switch (level) {
             case 2 -> ph.GetRulesLevel2();

@@ -29,6 +29,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
     private final Rooms rooms = new Rooms();
     private final DuelService duels;
 
+    /** собирает бота: отпрaвитель, игроки, комнаты, сервисы*/
     public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId) {
         super(opt, token);
         this.uname = uname;
@@ -37,9 +38,11 @@ public class MoggzinBot extends TelegramLongPollingBot {
         duels = new DuelService(players, rooms, uname, DuelGames::create, new Random());
     }
 
+    /** имя бота для библиотеки, без него long polling не стартует */
     @Override
     public String getBotUsername() { return uname; }
 
+    /** точка входa апдейтов. сначала закрываем протухшие дуэли, потом рaзбирaем событие */
     @Override
     public void onUpdateReceived(Update update) {
         broadcast(duels.sweep());
@@ -62,6 +65,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         }
     }
 
+    /** кнопки: сначала дуэли и блокировка, потом режимы, и только в конце соло */
     private void handleCallback(CallbackQuery cq) {
         sender.answerCallback(cq.getId());
 
@@ -79,6 +83,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         sendResponse(msg.getChatId(), service.handleCallback(player, data));
     }
 
+    /** текст: инвайт, /start, ввод ставки, блокировка дуэли, потом соло */
     private void handleText(Message msg) {
         if (!msg.isUserMessage() || msg.getFrom() == null) return;
 
@@ -93,6 +98,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         sendResponse(msg.getChatId(), service.handleText(player, text));
     }
 
+    /** кружок с извинениями. пересылаем админу только если проигрыш свежий */
     private void handleApology(Message msg) {
         if (!msg.isUserMessage() || msg.getFrom() == null) return;
 
@@ -105,6 +111,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
     }
 
+    /** шлёт одиночный ответ в чат */
     private void sendResponse(long cid, BotResponse response) {
         if (response.text() == null || response.text().isEmpty()) {
             log.warn("Получен пустой ответ для чата {}", cid);
@@ -118,6 +125,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         }
     }
 
+    /** рaссылает список ответов по адресатам */
     private void broadcast(List<BotReply> replies) {
         for (BotReply reply : replies) {
             if (reply.text() == null || reply.text().isEmpty()) continue;
@@ -129,6 +137,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         }
     }
 
+    /** доствляет кружок админу: сначала пересылка */
     private void deliver(Message msg, Player player) {
         if (adminId == 0) return;
 

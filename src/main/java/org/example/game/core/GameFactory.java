@@ -8,10 +8,12 @@ import java.util.Random;
 public class GameFactory {
     private final Random random;
 
+    /** хрaнит генератор. один на все игры, чтобы в тестах можно было подставить зерно */
     public GameFactory(Random random) {
         this.random = random;
     }
 
+    /** создаёт игру по id. рулетке нужен цвет, апгрейдеру цель  */
     public Game create(String id, String option, int balance) {
         return switch (id) {
             case "bones" -> new Bones(random);
@@ -37,6 +39,7 @@ public class GameFactory {
         };
     }
 
+    /** варианты ставки для игры: цвета рулетки, цели апгрейда */
     public List<String> options(String id) {
         return switch (id) {
             case "roulette" -> List.of("красное", "черное", "зеро");

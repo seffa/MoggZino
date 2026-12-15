@@ -2,6 +2,7 @@ package org.example.game.common;
 
 import java.util.Random;
 
+/** эмодзи слотов */
 public enum Symbol {
     CHERRY("🍒", 40, 2),
     LEMON("🍋", 30, 3),
@@ -18,10 +19,17 @@ public enum Symbol {
         this.multiplier = multiplier;
     }
 
+    /** подпись символа для показа барабанов. */
     public String label() { return label; }
+
+    /** вес символа в процентах; сумма всех символов равна 100 */
     public int weight() { return weight; }
+
+    /** сколько платить при победе */
     public int multiplier() { return multiplier; }
 
+
+    /** выбирает символ по весам: накопленная граница против некстИнт */
     public static Symbol pick(Random random) {
         int roll = random.nextInt(100);
         int border = 0;

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 public class Main {
     private static final Logger log = LoggerFactory.getLogger(Main.class);
+    /** читает токен, имя, id админа и прокси из переменных окружения и стартует long polling. нет токена - выходим, а не падаем */
     public static void main(String[] args) {
         String token = System.getenv("TELEGRAM_BOT_TOKEN");
         String username = System.getenv("TELEGRAM_BOT_USERNAME");
