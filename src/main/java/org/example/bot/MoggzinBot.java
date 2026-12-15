@@ -11,6 +11,12 @@ import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import org.example.dialog.BotReply;
+import org.example.dialog.DuelService;
+import org.example.game.multi.DuelGames;
+import org.example.room.Rooms;
+import java.util.List;
+import java.util.Random;
 
 public class MoggzinBot extends TelegramLongPollingBot {
 
@@ -20,12 +26,15 @@ public class MoggzinBot extends TelegramLongPollingBot {
     private final BotSender sender;
     private final Players players = new Players();
     private final GameService service = new GameService();
+    private final Rooms rooms = new Rooms();
+    private final DuelService duels;
 
     public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId) {
         super(opt, token);
         this.uname = uname;
         this.adminId = adminId;
         sender = new BotSender(this);
+        duels = new DuelService(players, rooms, uname, DuelGames::create, new Random());
     }
 
     @Override
@@ -33,6 +42,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
+        broadcast(duels.sweep());
         try {
             if (update.hasCallbackQuery()) {
                 handleCallback(update.getCallbackQuery());
@@ -56,13 +66,16 @@ public class MoggzinBot extends TelegramLongPollingBot {
         sender.answerCallback(cq.getId());
 
         String data = cq.getData();
-        if (data == null || cq.getFrom() == null) {
-            log.warn("Получен callback без data или from: {}", cq);
-            return;
-        }
+        if (data == null || cq.getFrom() == null) return;
         if (!(cq.getMessage() instanceof Message msg) || !msg.isUserMessage()) return;
 
         Player player = players.get(cq.getFrom().getId());
+
+        if (data.startsWith("duel_")) { broadcast(duels.handleCallback(player, data)); return; }
+        if (duels.busy(player.userId())) { broadcast(duels.blocked(player)); return; }
+        if (data.equals("menu_solo")) { broadcast(duels.soloMenu(player)); return; }
+        if (data.equals("menu_duel")) { broadcast(duels.menu(player)); return; }
+
         sendResponse(msg.getChatId(), service.handleCallback(player, data));
     }
 
@@ -70,7 +83,14 @@ public class MoggzinBot extends TelegramLongPollingBot {
         if (!msg.isUserMessage() || msg.getFrom() == null) return;
 
         Player player = players.get(msg.getFrom().getId());
-        sendResponse(msg.getChatId(), service.handleText(player, msg.getText().trim()));
+        String text = msg.getText().trim();
+
+        if (text.startsWith("/start duel_")) { broadcast(duels.handleText(player, text)); return; }
+        if (text.equalsIgnoreCase("/start")) { broadcast(duels.startMenu(player)); return; }
+        if (duels.pending(player.userId())) { broadcast(duels.handleAnte(player, text)); return; }
+        if (duels.busy(player.userId())) { broadcast(duels.blocked(player)); return; }
+
+        sendResponse(msg.getChatId(), service.handleText(player, text));
     }
 
     private void handleApology(Message msg) {
@@ -82,6 +102,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         BotResponse response = service.handleApology(player);
         if (fresh) deliver(msg, player);
         sendResponse(msg.getChatId(), response);
+
     }
 
     private void sendResponse(long cid, BotResponse response) {
@@ -94,6 +115,17 @@ public class MoggzinBot extends TelegramLongPollingBot {
             sender.sendText(cid, response.text());
         } else {
             sender.sendCustomMenu(cid, response.text(), BotKeyboards.markup(response.keyboard()));
+        }
+    }
+
+    private void broadcast(List<BotReply> replies) {
+        for (BotReply reply : replies) {
+            if (reply.text() == null || reply.text().isEmpty()) continue;
+            if (reply.keyboard() == null) {
+                sender.sendText(reply.userId(), reply.text());
+            } else {
+                sender.sendCustomMenu(reply.userId(), reply.text(), BotKeyboards.markup(reply.keyboard()));
+            }
         }
     }
 

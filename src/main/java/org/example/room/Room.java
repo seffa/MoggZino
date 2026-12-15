@@ -12,7 +12,7 @@ public class Room {
     public static final int MIN_ANTE = 10;
     public static final int RAKE_PERCENT = 5;
     public static final long OPEN_TTL = 24L * 60 * 60 * 1000;
-    public static final long TURN_TTL = 60L * 1000;
+    public static final long TURN_TTL = 120L * 1000;
 
     public enum Phase { OPEN, PLAYING, DONE }
 
@@ -21,12 +21,21 @@ public class Room {
     private final int ante;
     private final String gameId;
 
+    private long lastActorId;
+    private String lastAction = "";
+    private long forfeitLoserId;
+
+    public long lastActorId() { return lastActorId; }
+    public String lastAction() { return lastAction; }
+
     private long guestId;
     private MultiplayerGame game;
     private Phase phase = Phase.OPEN;
     private long deadline;
     private Map<Long, Integer> payouts = Map.of();
     private String summary = "";
+
+
 
     public Room(String id, long hostId, int ante, String gameId, long now) {
         if (ante < MIN_ANTE) throw new IllegalArgumentException("ставка меньше " + MIN_ANTE);
@@ -80,14 +89,27 @@ public class Room {
         if (phase != Phase.PLAYING || !has(userId)) return false;
         if (!game.makeMove(userId, action)) return false;
 
+        lastActorId = userId;
+        lastAction = action;
+
         if (game.isFinished()) finish();
         else deadline = now + TURN_TTL;
         return true;
     }
 
     public void finish() {
-        payouts = game.calculateResults();
+        payouts = withRake(game.calculateResults());
         phase = Phase.DONE;
+    }
+
+    private Map<Long, Integer> withRake(Map<Long, Integer> raw) {
+        int rake = ante * 2 * RAKE_PERCENT / 100;
+        Map<Long, Integer> result = new HashMap<>();
+        for (Map.Entry<Long, Integer> entry : raw.entrySet()) {
+            int value = entry.getValue();
+            result.put(entry.getKey(), value > 0 ? Math.max(0, value - rake) : value);
+        }
+        return result;
     }
 
     public void forfeit(long loserId) {
@@ -97,8 +119,9 @@ public class Room {
         result.put(loserId, -ante);
         result.put(winnerId, ante - rake);
         payouts = result;
+        forfeitLoserId = loserId;
         phase = Phase.DONE;
-        summary = "Соперник не ответил вовремя или вышел.";
+        summary = "Ход не сделан вовремя или игрок вышел.";
     }
 
     public void cancel() {
@@ -143,8 +166,18 @@ public class Room {
     }
 
     public String stateFor(long userId) {
-        if (game != null && phase != Phase.OPEN) return game.getStateFor(userId);
         if (phase == Phase.OPEN) return "Ждём соперника. Ставка " + ante + ".";
+
+        if (phase == Phase.DONE) {
+            if (forfeitLoserId != 0) {
+                return userId == forfeitLoserId
+                        ? "Ты не сделал ход вовремя — технический проигрыш."
+                        : "Соперник не сделал ход вовремя — ты победил.";
+            }
+            if (!summary.isEmpty() && (game == null || !game.isFinished())) return summary;
+        }
+
+        if (game != null) return game.getStateFor(userId);
         return summary;
     }
 }

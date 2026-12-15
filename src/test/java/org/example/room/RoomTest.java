@@ -13,7 +13,7 @@ class RoomTest {
     private Room playing() {
         Room room = room();
         room.join(2L, 0);
-        room.start(new DueliGame(Map.of(1L, 90, 2L, -100)), 0);
+        room.start(new DueliGame(Map.of(1L, 100, 2L, -100)), 0);
         return room;
     }
 
@@ -83,7 +83,7 @@ class RoomTest {
     void instantGameFinishesOnStart() {
         Room room = room();
         room.join(2L, 0);
-        room.start(new DueliGame(Map.of(1L, 90, 2L, -100), true), 0);
+        room.start(new DueliGame(Map.of(1L, 100, 2L, -100), true), 0);
         assertEquals(Room.Phase.DONE, room.phase());
     }
 

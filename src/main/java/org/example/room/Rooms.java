@@ -16,6 +16,8 @@ public class Rooms {
     private final LongSupplier clock;
     private final Random random;
 
+    public long now() { return clock.getAsLong(); }
+
     public Rooms() { this(System::currentTimeMillis, new Random()); }
 
     public Rooms(LongSupplier clock, Random random) {
