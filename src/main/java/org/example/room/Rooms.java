@@ -1,6 +1,7 @@
 package org.example.room;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -16,30 +17,31 @@ public class Rooms {
     private final LongSupplier clock;
     private final Random random;
 
-    /** текущее время хранилища - чтоб сервис не заводил вторые часы */
-    public long now() { return clock.getAsLong(); }
-
     /** хранилище с системными часами и обычным генератором */
     public Rooms() { this(System::currentTimeMillis, new Random()); }
 
-    /** хранилище с заданными часами и генератором фор тест */
+    /** хранилище с заданными часами и генератором для тестов */
     public Rooms(LongSupplier clock, Random random) {
         this.clock = clock;
         this.random = random;
     }
 
-    /** создаёт комнату: один игрок не может держать две, ставка не ниже минимальной */
+    /** текущее время хранилища - чтоб сервис не заводил вторые часы */
+    public long now() { return clock.getAsLong(); }
+
+    /** создаёт комнату; индекс игрока занимается атомарно, иначе двойной клик плодит комнаты */
     public Room create(long hostId, int ante, String gameId) {
-        if (byPlayer.containsKey(hostId)) throw new IllegalStateException("ты уже в дуэли");
         if (ante < Room.MIN_ANTE) throw new IllegalArgumentException("ставка меньше " + Room.MIN_ANTE);
 
         Room room = new Room(newId(), hostId, ante, gameId, clock.getAsLong());
+        if (byPlayer.putIfAbsent(hostId, room.id()) != null) {
+            throw new IllegalStateException("ты уже в дуэли");
+        }
         rooms.put(room.id(), room);
-        byPlayer.put(hostId, room.id());
         return room;
     }
 
-    /** Комната по коду */
+    /** комната по коду */
     public Room byId(String id) { return rooms.get(id); }
 
     /** комната игрока */
@@ -48,33 +50,39 @@ public class Rooms {
         return id == null ? null : rooms.get(id);
     }
 
-    /** вход соперника под локом комнаты: влезает ровно один */
+    /** вход соперника: индекс и фаза проверяются вместе, в две дуэли сразу не влезешь */
     public boolean join(Room room, long userId) {
-        if (byPlayer.containsKey(userId)) return false;
         synchronized (room) {
-            if (room.phase() != Room.Phase.OPEN || room.has(userId) || room.guestId() != 0) return false;
+            if (byPlayer.putIfAbsent(userId, room.id()) != null) return false;
+
+            if (room.phase() != Room.Phase.OPEN || room.has(userId) || room.guestId() != 0) {
+                byPlayer.remove(userId, room.id());
+                return false;
+            }
             room.join(userId, clock.getAsLong());
-            byPlayer.put(userId, room.id());
             return true;
         }
     }
 
-    /** открытые комнаты для лобби */
+    /** открытые комнаты для лобби, в порядке создания */
     public List<Room> open() {
         List<Room> list = new ArrayList<>();
         for (Room room : rooms.values()) {
             if (room.waiting()) list.add(room);
         }
+        list.sort(Comparator.comparingLong(Room::deadline));
         return list;
     }
 
-    /** удаляет комнату и снимает обоих игроков */
+    /** удаляет комнату и снимает привязку, только если она указывает именно на эту комнату */
     public void remove(Room room) {
         rooms.remove(room.id());
-        for (long userId : room.playerIds()) byPlayer.remove(userId);
+        for (long userId : room.playerIds()) {
+            byPlayer.remove(userId, room.id());
+        }
     }
 
-    /** проходит по всем комнатам и закрывает протухшие; вызывается на каждом апдейте бота */
+    /** закрывает протухшие комнаты под локом каждой; вызывается на каждом апдейте */
     public List<Room> sweep() {
         long now = clock.getAsLong();
         List<Room> closed = new ArrayList<>();
@@ -92,7 +100,7 @@ public class Rooms {
     /** сколько комнат в памяти */
     public int count() { return rooms.size(); }
 
-    /** генерирует короткий код без похожих символов */
+    /** короткий код без похожих символов */
     private String newId() {
         while (true) {
             StringBuilder id = new StringBuilder();

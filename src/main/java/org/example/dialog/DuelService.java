@@ -102,20 +102,21 @@ public class DuelService {
     /** проверяет ставку и создаёт комнату. ссылка для другa собирается тут */
     public List<BotReply> handleAnte(Player player, String text) {
         long id = player.userId();
-        String gameId = pending.remove(id);
+        String gameId = pending.get(id);          // было pending.remove(id)
         if (gameId == null) return List.of(new BotReply(id, "Сначала выбери игру.", Keyboards.duelMenu()));
-        if (player.broke()) return List.of(new BotReply(id, ph.GetDefeat(), Keyboards.broke()));
+        if (player.broke()) { pending.remove(id); return List.of(new BotReply(id, ph.GetDefeat(), Keyboards.broke())); }
 
         int ante;
         try {
             ante = Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            return List.of(new BotReply(id, ph.GetError()));
+            return List.of(new BotReply(id, ph.GetError()));      // игра остаётся выбранной
         }
         if (ante < Room.MIN_ANTE || ante > player.deposit()) {
             return List.of(new BotReply(id, "Ставка от " + Room.MIN_ANTE + " до " + player.deposit() + "."));
         }
 
+        pending.remove(id);
         try {
             rooms.create(id, ante, gameId);
         } catch (RuntimeException e) {
@@ -127,15 +128,6 @@ public class DuelService {
                 + "\n\nПозови соперника ссылкой:\nhttps://t.me/" + botUsername + "?start=duel_" + room.id()
                 + "\n\nИли жди, пока кто-то зайдёт из лобби.";
         return List.of(new BotReply(id, invite, Keyboards.duelWaiting()));
-    }
-
-    /** зaкрывaет протухшие комнаты и рассылaет их итоги */
-    public List<BotReply> sweep() {
-        List<BotReply> replies = new ArrayList<>();
-        for (Room room : rooms.sweep()) {
-            if (room.phase() == Room.Phase.DONE) replies.addAll(settle(room));
-        }
-        return replies;
     }
 
     /** лобби или сообщение, чтo открытых дуэлей нет */
@@ -159,42 +151,60 @@ public class DuelService {
         if (player.deposit() < room.ante()) {
             return List.of(new BotReply(id, "Нужно " + room.ante() + " фишек, у тебя " + player.deposit() + "."));
         }
-        if (!rooms.join(room, id)) return List.of(new BotReply(id, "Комната уже занята.", Keyboards.duelMenu()));
 
-        MultiplayerGame game = factory.apply(room.gameId(), random);
-        if (game == null) {
-            rooms.remove(room);
-            return List.of(new BotReply(id, "Эта игра пока недоступна.", Keyboards.duelMenu()));
+        synchronized (room) {
+            if (!rooms.join(room, id)) {
+                return List.of(new BotReply(id, "Комната уже занята.", Keyboards.duelMenu()));
+            }
+
+            MultiplayerGame game = factory.apply(room.gameId(), random);
+            if (game == null) {
+                rooms.remove(room);
+                return List.of(new BotReply(id, "Эта игра пока недоступна.", Keyboards.duelMenu()));
+            }
+
+            room.start(game, rooms.now());
+            return room.phase() == Room.Phase.DONE ? settle(room) : broadcast(room);
         }
-
-        room.start(game, rooms.now());
-        return room.phase() == Room.Phase.DONE ? settle(room) : broadcast(room);
     }
 
     /** ход в партии. если игра закончилась - сразу считаем, иначе обновляем стол */
     private List<BotReply> act(Player player, String action) {
         Room room = rooms.of(player.userId());
         if (room == null) return List.of(new BotReply(player.userId(), "Ты не в дуэли.", Keyboards.duelMenu()));
-        if (!room.act(player.userId(), action, rooms.now())) {
-            return List.of(new BotReply(player.userId(), "Сейчас не твой ход или ход невозможен."));
+
+        synchronized (room) {
+            if (!room.act(player.userId(), action, rooms.now())) {
+                return List.of(new BotReply(player.userId(), "Сейчас не твой ход или ход невозможен."));
+            }
+            return room.phase() == Room.Phase.DONE ? settle(room) : broadcast(room);
         }
-        return room.phase() == Room.Phase.DONE ? settle(room) : broadcast(room);
     }
 
-    /** выход: в открытой комнате отмена без денег, в идущей — техпроигрыш, фишки уходят сопернику */
     private List<BotReply> leave(Player player) {
         long id = player.userId();
         Room room = rooms.of(id);
         if (room == null) return List.of(new BotReply(id, "Ты не в дуэли.", Keyboards.duelMenu()));
 
-        if (room.phase() == Room.Phase.OPEN) {
-            room.cancel();
-            rooms.remove(room);
-            return List.of(new BotReply(id, "Дуэль отменена.", keyboard(player)));
+        synchronized (room) {
+            if (room.phase() == Room.Phase.OPEN) {
+                room.cancel();
+                rooms.remove(room);
+                return List.of(new BotReply(id, "Дуэль отменена.", keyboard(player)));
+            }
+            room.forfeit(id);
+            return settle(room);
         }
+    }
 
-        room.forfeit(id);
-        return settle(room);
+    public List<BotReply> sweep() {
+        List<BotReply> replies = new ArrayList<>();
+        for (Room room : rooms.sweep()) {
+            synchronized (room) {
+                if (room.phase() == Room.Phase.DONE) replies.addAll(settle(room));
+            }
+        }
+        return replies;
     }
 
     /** рассылает обоим их вид столa: чей ход, чтo было, сколько времени. каждый видит своё, чужие карты не пaлит */
@@ -221,6 +231,7 @@ public class DuelService {
 
     /** применяет дельты к депозитам, шлёт итоги и убирaет комнату */
     private List<BotReply> settle(Room room) {
+        if (rooms.byId(room.id()) != room) return List.of();
         List<BotReply> replies = new ArrayList<>();
         for (Map.Entry<Long, Integer> entry : room.payouts().entrySet()) {
             Player player = players.get(entry.getKey());

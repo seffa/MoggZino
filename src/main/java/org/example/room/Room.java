@@ -26,10 +26,10 @@ public class Room {
     private long forfeitLoserId;
 
     /** кто сделал последний ход */
-    public long lastActorId() { return lastActorId; }
+    public synchronized long lastActorId() { return lastActorId; }
 
     /** код последнего действа - по нему строится текст события */
-    public String lastAction() { return lastAction; }
+    public synchronized String lastAction() { return lastAction; }
 
     private long guestId;
     private MultiplayerGame game;
@@ -57,7 +57,7 @@ public class Room {
     public long hostId() { return hostId; }
 
     /** второй участник */
-    public long guestId() { return guestId; }
+    public synchronized long guestId() { return guestId; }
 
     /** ставка каждого участника, в дуэлях равные */
     public int ante() { return ante; }
@@ -66,22 +66,22 @@ public class Room {
     public String gameId() { return gameId; }
 
     /** OPEN - ждём, PLAYING - идёт партия, DONE - выплаты посчитаны */
-    public Phase phase() { return phase; }
+    public synchronized Phase phase() { return phase; }
 
     /** момент в миллисекундах, после которого прокает таймаут */
-    public long deadline() { return deadline; }
+    public synchronized long deadline() { return deadline; }
 
     /** итог дельты по игрокам; заполняются после закрытия комнаты */
-    public Map<Long, Integer> payouts() { return payouts; }
+    public synchronized Map<Long, Integer> payouts() { return payouts; }
 
     /** участвует ли этот челикс в комнате */
-    public boolean has(long userId) { return userId == hostId || (guestId != 0 && userId == guestId); }
+    public synchronized boolean has(long userId) { return userId == hostId || (guestId != 0 && userId == guestId); }
 
     /** Id соперника внутри румы */
-    public long opponentOf(long userId) { return userId == hostId ? guestId : hostId; }
+    public synchronized long opponentOf(long userId) { return userId == hostId ? guestId : hostId; }
 
     /** участники: один в открытой комнате, два после входа соперника */
-    public List<Long> playerIds() {
+    public synchronized List<Long> playerIds() {
         List<Long> ids = new ArrayList<>();
         ids.add(hostId);
         if (guestId != 0) ids.add(guestId);
@@ -89,10 +89,10 @@ public class Room {
     }
 
     /** ждем второго */
-    public boolean waiting() { return phase == Phase.OPEN && guestId == 0; }
+    public synchronized boolean waiting() { return phase == Phase.OPEN && guestId == 0; }
 
     /** пускает второго: только в открытую комнату и не себя. */
-    public void join(long userId, long now) {
+    public synchronized void join(long userId, long now) {
         if (phase != Phase.OPEN) throw new IllegalStateException("комната уже занята");
         if (userId == hostId) throw new IllegalArgumentException("нельзя играть с самим собой");
         if (guestId != 0) throw new IllegalStateException("комната уже занята");
@@ -101,7 +101,7 @@ public class Room {
     }
 
     /** запускает партию с равными ставками */
-    public void start(MultiplayerGame duel, long now) {
+    public synchronized void start(MultiplayerGame duel, long now) {
         if (guestId == 0) throw new IllegalStateException("нет соперника");
         game = duel;
         game.start(List.of(hostId, guestId), Map.of(hostId, ante, guestId, ante));
@@ -112,7 +112,7 @@ public class Room {
 
 
     /** ход игрока: успех запоминает действие и продлевает дедлайн либо закрывает комнату. */
-    public boolean act(long userId, String action, long now) {
+    public synchronized boolean act(long userId, String action, long now) {
         if (phase != Phase.PLAYING || !has(userId)) return false;
         if (!game.makeMove(userId, action)) return false;
 
@@ -124,7 +124,8 @@ public class Room {
         return true;
     }
 
-    public void finish() {
+    /** забирает выплаты из игры и снимает рейк с положительных дельт */
+    public synchronized void finish() {
         payouts = withRake(game.calculateResults());
         phase = Phase.DONE;
     }
@@ -141,7 +142,7 @@ public class Room {
     }
 
     /** тех луз, вышедший теряет ставку, соперник получает её минус рейк */
-    public void forfeit(long loserId) {
+    public synchronized void forfeit(long loserId) {
         long winnerId = opponentOf(loserId);
         int rake = ante * 2 * RAKE_PERCENT / 100;
         Map<Long, Integer> result = new HashMap<>();
@@ -154,7 +155,7 @@ public class Room {
     }
 
     /** отмена до начала партии */
-    public void cancel() {
+    public synchronized void cancel() {
         Map<Long, Integer> result = new HashMap<>();
         for (long userId : playerIds()) result.put(userId, 0);
         payouts = result;
@@ -163,10 +164,10 @@ public class Room {
     }
 
     /** протухла ли комната относительно переданного времени */
-    public boolean expired(long now) { return phase != Phase.DONE && now >= deadline; }
+    public synchronized boolean expired(long now) { return phase != Phase.DONE && now >= deadline; }
 
     /** таймаут: открытая отменяется, в партии виноват тот, у кого ещё есть доступные ходы */
-    public void timeout(long now) {
+    public synchronized void timeout(long now) {
         if (!expired(now)) return;
 
         if (phase == Phase.OPEN) {
@@ -193,13 +194,13 @@ public class Room {
     }
 
     /** кнопки для игрока: только в идущей партии и только участнику */
-    public List<String> actionsFor(long userId) {
+    public synchronized List<String> actionsFor(long userId) {
         if (phase != Phase.PLAYING || !has(userId)) return List.of();
         return game.actionsFor(userId);
     }
 
     /** текст для игрока: ожидание, стол или персональный итог тех луза */
-    public String stateFor(long userId) {
+    public synchronized String stateFor(long userId) {
         if (phase == Phase.OPEN) return "Ждём соперника. Ставка " + ante + ".";
 
         if (phase == Phase.DONE) {
