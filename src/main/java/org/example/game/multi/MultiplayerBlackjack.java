@@ -4,11 +4,7 @@ import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
 import org.example.game.core.MultiplayerGame;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class MultiplayerBlackjack implements MultiplayerGame {
 
@@ -18,6 +14,13 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     private int bet1, bet2;
     private int turn;
     private boolean finished;
+    private final Random random;
+
+    public MultiplayerBlackjack() { this(new Random()); }
+
+    public MultiplayerBlackjack(Random random) {
+        this.random = random;
+    }
 
     @Override
     public String id() { return "mp_blackjack"; }
@@ -30,13 +33,14 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     /** тасует колоду и раздаёт по две карты игрокам и дилеру */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
+        if (playerIds.size() != 2) throw new IllegalArgumentException("нужно ровно два игрока");
         this.player1Id = playerIds.get(0);
         this.player2Id = playerIds.get(1);
         this.bet1 = bets.get(player1Id);
         this.bet2 = bets.get(player2Id);
 
         this.deck = BlackjackUtils.createDeck();
-        Collections.shuffle(deck);
+        Collections.shuffle(deck, this.random);
 
         this.hand1 = new ArrayList<>();
         this.hand2 = new ArrayList<>();
@@ -109,6 +113,10 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     /** сначала сравнение с дилером, затем между игроками; оба проиграли дилеру - банк казино */
     @Override
     public Map<Long, Integer> calculateResults() {
+        if (!finished) {
+            throw new IllegalStateException("Игра ещё не закончена");
+        }
+
         Map<Long, Integer> results = new HashMap<>();
 
         int p1Score = BlackjackUtils.score(hand1);
@@ -153,6 +161,7 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     /** свои карты всегда, карты дилера и соперник после конца партии */
     @Override
     public String getStateFor(long playerId) {
+        if (playerId != player1Id && playerId != player2Id) return "Ты не в этой партии.";
         StringBuilder sb = new StringBuilder();
         List<Integer> myHand = (playerId == player1Id) ? hand1 : hand2;
 

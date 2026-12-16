@@ -5,11 +5,7 @@ import org.example.game.common.Color;
 import org.example.game.core.MultiplayerGame;
 import org.example.game.single.Roulette;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.*;
 
 public class MultiplayerRoulette implements MultiplayerGame {
 
@@ -18,6 +14,13 @@ public class MultiplayerRoulette implements MultiplayerGame {
     private Color color1, color2;
     private int winningNumber;
     private boolean finished;
+    private final Random random;
+
+    public MultiplayerRoulette() { this(new Random()); }
+
+    public MultiplayerRoulette(Random random) {
+        this.random = random;
+    }
 
     @Override
     public String id() { return "mp_roulette"; }
@@ -30,6 +33,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
     /** фиксирует игроков и ставки, сбрасывает выбранные цвета */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
+        if (playerIds.size() != 2) throw new IllegalArgumentException("нужно ровно два игрока");
         this.player1Id = playerIds.get(0);
         this.player2Id = playerIds.get(1);
         this.bet1 = bets.get(player1Id);
@@ -87,7 +91,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
         }
 
         if (color1 != null && color2 != null) {
-            this.winningNumber = Roulette.spinWheel(ThreadLocalRandom.current());
+            this.winningNumber = Roulette.spinWheel(this.random);
             this.finished = true;
         }
 
@@ -106,6 +110,10 @@ public class MultiplayerRoulette implements MultiplayerGame {
     /** дельты без рейка: угадал один - ставка его, не угадал никто - все казику */
     @Override
     public Map<Long, Integer> calculateResults() {
+        if (!finished) {
+            throw new IllegalStateException("Игра ещё не закончена");
+        }
+
         Map<Long, Integer> results = new HashMap<>();
 
         Color winningColor = Color.of(winningNumber);
@@ -141,6 +149,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
     /** кастомный вид: свой цвет, цвет соперника и выпавший номер после спина */
     @Override
     public String getStateFor(long playerId) {
+        if (playerId != player1Id && playerId != player2Id) return "Ты не в этой партии.";
         if (!finished) {
             Color myColor = (playerId == player1Id) ? color1 : color2;
             Color opponentColor = (playerId == player1Id) ? color2 : color1;
