@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-public class Blackjack extends InteractiveGame {
+public class Blackjack implements InteractiveGame {
     private final List<Integer> deck = new ArrayList<>();
     private final List<Integer> playerHand = new ArrayList<>();
     private final List<Integer> dealerHand = new ArrayList<>();
@@ -20,14 +20,12 @@ public class Blackjack extends InteractiveGame {
 
     /** тасует колоду перед раздачей */
     public Blackjack(Random random) {
-        super(random);
         this.deck.addAll(BlackjackUtils.createDeck());
         Collections.shuffle(this.deck, random);
     }
 
     /** готовые руки и порядок колоды, без случайности */
     public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deck) {
-        super(random);
         this.playerHand.addAll(playerHand);
         this.dealerHand.addAll(dealerHand);
         this.deck.addAll(deck);
@@ -64,7 +62,6 @@ public class Blackjack extends InteractiveGame {
     }
 
     /** добирает карту игроку  перебор мнгновенное поражение */
-    @Override
     public void hit() {
         if (finished) return;
         playerHand.add(deck.remove(0));
@@ -76,7 +73,7 @@ public class Blackjack extends InteractiveGame {
     }
 
     /** дилер добирает до 17 и сравнивает очки */
-    @Override
+
     public void stand() {
         if (finished) return;
         while (BlackjackUtils.score(dealerHand) < 17) {
@@ -140,6 +137,11 @@ public class Blackjack extends InteractiveGame {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public List<String> actions() {
+        return List.of("bj_hit", "bj_stand");
     }
 
 }

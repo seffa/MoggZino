@@ -6,14 +6,13 @@ import org.example.game.core.QuickGame;
 
 import java.util.Random;
 
-public class Slots extends QuickGame {
+public class Slots implements QuickGame{
     private static final int REELS = 3;
     private final Symbol[] spin = new Symbol[REELS];
 
 
     /** крутит три барабана по весам символов */
     public Slots(Random random) {
-        super(random);
         for (int i = 0; i < REELS; i++) spin[i] = Symbol.pick(random);
     }
 

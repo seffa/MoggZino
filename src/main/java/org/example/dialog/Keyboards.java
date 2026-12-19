@@ -49,9 +49,15 @@ public class Keyboards {
     }
 
     /** кнопки хода в одиночном блэкджеке */
-    public static List<List<Button>> blackjack() {
-        return List.of(List.of(new Button("Взять карту", "bj_hit"), new Button("Хватит", "bj_stand")));
+    public static List<List<Button>> interactive(List<String> actions) {
+        if (actions == null || actions.isEmpty()) return List.of();
+        List<Button> row = new ArrayList<>();
+        for (String action : actions) {
+            row.add(new Button(ACTION_TITLES.getOrDefault(action, action), action));
+        }
+        return List.of(row);
     }
+
 
     /** кнопка отмены, пока ждём ставку текстом. чтобы чел не зaстрял в режиме вводa нaвсегдa */
     public static List<List<Button>> waitingForBet() {
@@ -74,7 +80,9 @@ public class Keyboards {
             "fold", "Сдаться",
             "color:красное", "🔴 Красное",
             "color:черное", "⚫ Чёрное",
-            "color:зеро", "🟢 Зеро");
+            "color:зеро", "🟢 Зеро",
+            "bj_hit", "Взять карту",
+            "bj_stand", "Хватит");
 
     /** подпись дуэльной игры по id */
     public static String duelTitle(String id) { return DUEL_TITLES.getOrDefault(id, id); }

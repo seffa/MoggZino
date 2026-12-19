@@ -26,8 +26,8 @@ public class GameService {
             }
             boolean handled = activeGame.processAction(data);
             if (!handled) {
-                return new BotResponse("Сначала заверши игру в Блэкджек! (Взять карту или Хватит)",
-                        Keyboards.blackjack());
+                return new BotResponse("Неверное действие. Используй кнопки.",
+                        Keyboards.interactive(activeGame.actions()));
             }
 
             if (activeGame.isFinished()) {
@@ -36,7 +36,7 @@ public class GameService {
                 return new BotResponse(activeGame.state() + "\n\nтвой депозит: " + player.deposit(),
                         keyboard(player));
             }
-            return new BotResponse(activeGame.state(), Keyboards.blackjack());
+            return new BotResponse(activeGame.state(), Keyboards.interactive(activeGame.actions()));
         }
 
         if (data.equals("cancel_bet")) {
@@ -65,7 +65,8 @@ public class GameService {
     public BotResponse handleText(Player player, String text) {
         if (text.equalsIgnoreCase("/start")) {
             if (player.getActiveGame() != null) {
-                return new BotResponse("Сначала заверши игру в Блэкджек!", Keyboards.blackjack());
+                return new BotResponse("Сначала заверши активную игру!",
+                        Keyboards.interactive(player.getActiveGame().actions()));
             }
             player.stopWaiting();
             String hello = ph.GetGreeting()
@@ -77,7 +78,8 @@ public class GameService {
         }
 
         if (player.getActiveGame() != null) {
-            return new BotResponse("Играй кнопками! (Взять карту или Хватит)", Keyboards.blackjack());
+            return new BotResponse("Играй кнопками!",
+                    Keyboards.interactive(player.getActiveGame().actions()));
         }
 
         if (text.equalsIgnoreCase("/cancel")) {
@@ -128,6 +130,7 @@ public class GameService {
         }
 
         if (game instanceof InteractiveGame interactiveGame) {
+            int before = player.level();
             player.setActiveGame(interactiveGame);
             player.stopWaiting();
             interactiveGame.start(bet);
@@ -135,9 +138,15 @@ public class GameService {
             if (interactiveGame.isFinished()) {
                 player.apply(interactiveGame.getDelta());
                 player.clearActiveGame();
-                return new BotResponse(interactiveGame.state() + "\n\nтвой депозит: " + player.deposit(), keyboard(player));
+                String answer = interactiveGame.state() + "\n\nтвой депозит: " + player.deposit();
+                if (player.level() > before) {
+                    answer += "\n\n" + levelUpText(player.level());
+                    log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
+                }
+                if (player.broke()) answer += "\n\n" + ph.GetDefeat();
+                return new BotResponse(answer, keyboard(player));
             }
-            return new BotResponse(interactiveGame.state(), Keyboards.blackjack());
+            return new BotResponse(interactiveGame.state(), Keyboards.interactive(interactiveGame.actions()));
         }
 
         return new BotResponse(ph.GetError());

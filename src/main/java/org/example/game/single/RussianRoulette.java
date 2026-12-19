@@ -5,20 +5,18 @@ import org.example.game.core.QuickGame;
 
 import java.util.Random;
 
-public class RussianRoulette extends QuickGame {
+public class RussianRoulette implements QuickGame {
     private final int bullets;
     private final int firedChamber;
     private int bet;
     private boolean win;
 
     public RussianRoulette(Random random) {
-        super(random);
         this.bullets = random.nextInt(5) + 1;
         this.firedChamber = random.nextInt(6);
     }
 
     public RussianRoulette(Random random, int bullets, int firedChamber) {
-        super(random);
         this.bullets = bullets;
         this.firedChamber = firedChamber;
     }

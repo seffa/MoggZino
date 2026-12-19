@@ -6,12 +6,11 @@ import org.example.game.core.QuickGame;
 
 import java.util.Random;
 
-public class Bones extends QuickGame {
+public class Bones implements QuickGame {
     private final Roll roll;
 
     /** бросает два кубика один раз, сразу фиксит результат */
     public Bones(Random random) {
-        super(random);
         roll = new Roll(random.nextInt(6) + 1, random.nextInt(6) + 1);
     }
 

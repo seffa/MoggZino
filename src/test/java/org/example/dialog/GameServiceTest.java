@@ -189,7 +189,7 @@ class GameServiceTest {
     void activeGameBlocksOtherButtons() {
         Player player = player();
         player.setActiveGame(rigged());
-        assertTrue(service.handleCallback(player, "menu_bones").text().contains("Блэкджек"));
+        assertTrue(service.handleCallback(player, "menu_bones").text().contains("Неверное действие"));
     }
 
     @Test

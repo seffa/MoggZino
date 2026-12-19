@@ -6,13 +6,12 @@ import org.example.game.core.QuickGame;
 
 import java.util.Random;
 
-public class Roulette extends QuickGame {
+public class Roulette implements QuickGame{
     private final int number;
     private final Color betOn;
 
     /** фиксирует цвет ставки и крутит колесо 1 ра- */
     public Roulette(Random random, Color betOn) {
-        super(random);
         this.betOn = betOn;
         number = random.nextInt(37);
     }

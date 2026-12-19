@@ -6,7 +6,7 @@ import org.example.game.core.QuickGame;
 import java.util.Locale;
 import java.util.Random;
 
-public class Upgrader extends QuickGame {
+public class Upgrader implements QuickGame {
     private static final double HOUSE_EDGE = 0.05;
     private static final int ROLL_RANGE = 10000;
 
@@ -24,7 +24,6 @@ public class Upgrader extends QuickGame {
 
     /**  шанс успеха - отношение баланса к цели */
     public Upgrader(Random random, int currentBalance, int target, int forcedRoll) {
-        super(random);
         this.currentBalance = currentBalance;
         this.target = target;
         this.roll = forcedRoll;
