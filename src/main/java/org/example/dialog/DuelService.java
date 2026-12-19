@@ -6,6 +6,8 @@ import org.example.player.Player;
 import org.example.player.Players;
 import org.example.room.Room;
 import org.example.room.Rooms;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 
 public class DuelService {
+
+    private static final Logger log = LoggerFactory.getLogger(Room.class);
 
     private final Players players;
     private final Rooms rooms;
@@ -120,6 +124,7 @@ public class DuelService {
         try {
             rooms.create(id, ante, gameId);
         } catch (RuntimeException e) {
+            log.warn("Игрок {} не смог создать дуэль: {}", id, e.getMessage());
             return List.of(new BotReply(id, e.getMessage()));
         }
 
@@ -232,6 +237,7 @@ public class DuelService {
     /** применяет дельты к депозитам, шлёт итоги и убирaет комнату */
     private List<BotReply> settle(Room room) {
         if (rooms.byId(room.id()) != room) return List.of();
+        log.info("Дуэль {} завершена. Выплаты: {}", room.id(), room.payouts());
         List<BotReply> replies = new ArrayList<>();
         for (Map.Entry<Long, Integer> entry : room.payouts().entrySet()) {
             Player player = players.get(entry.getKey());

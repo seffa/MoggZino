@@ -1,6 +1,8 @@
 package org.example.room;
 
 import org.example.game.core.MultiplayerGame;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 public class Room {
+
+    private static final Logger log = LoggerFactory.getLogger(Room.class);
 
     public static final int MIN_ANTE = 10;
     public static final int RAKE_PERCENT = 5;
@@ -48,6 +52,7 @@ public class Room {
         this.ante = ante;
         this.gameId = gameId;
         this.deadline = now + OPEN_TTL;
+        log.info("Комната {} создана: игра {}, ставка {}, хост {}", id, gameId, ante, hostId);
     }
 
     /** короткий код комнаты для инвайта */
@@ -152,6 +157,7 @@ public class Room {
         forfeitLoserId = loserId;
         phase = Phase.DONE;
         summary = "Ход не сделан вовремя или игрок вышел.";
+        log.warn("Комната {}: техническое поражение игрока {}, победитель {}", id, loserId, winnerId);
     }
 
     /** отмена до начала партии */
@@ -190,6 +196,7 @@ public class Room {
             payouts = result;
             phase = Phase.DONE;
             summary = "Никто не сделал ход, банк ушёл казино.";
+            log.warn("Комната {}: таймаут, банк {} ушёл казино", id, ante * 2);
         }
     }
 

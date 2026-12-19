@@ -114,7 +114,6 @@ public class MoggzinBot extends TelegramLongPollingBot {
     /** шлёт одиночный ответ в чат */
     private void sendResponse(long cid, BotResponse response) {
         if (response.text() == null || response.text().isEmpty()) {
-            log.warn("Получен пустой ответ для чата {}", cid);
             return;
         }
 

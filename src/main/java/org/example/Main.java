@@ -42,7 +42,7 @@ public class Main {
                 options.setProxyType(DefaultBotOptions.ProxyType.HTTP);
                 options.setProxyHost(ph);
                 options.setProxyPort(Integer.parseInt(pp));
-                log.info("прокси " + ph + ":" + pp);
+                log.info("Используем прокси: {}:{}", ph, pp);
             } catch (NumberFormatException e) {
                 log.error("кривой порт прокси");
                 return;
@@ -52,7 +52,7 @@ public class Main {
         try {
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
             api.registerBot(new MoggzinBot(token, username, options, adminId));
-            log.info("бот запущен, админ: " + (adminId == 0 ? "не задан" : adminId));
+            log.info("Бот запущен: {} (admin: {})", username, adminId);
         } catch (TelegramApiException e) {
             log.error("Ошибка при регистрации бота в Telegram API", e);
         }
