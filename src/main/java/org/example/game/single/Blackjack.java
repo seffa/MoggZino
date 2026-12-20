@@ -2,15 +2,15 @@ package org.example.game.single;
 
 import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
+import org.example.game.common.Deck;
 import org.example.game.core.InteractiveGame;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 public class Blackjack implements InteractiveGame {
-    private final List<Integer> deck = new ArrayList<>();
+    private final Deck deck;
     private final List<Integer> playerHand = new ArrayList<>();
     private final List<Integer> dealerHand = new ArrayList<>();
     private int bet;
@@ -18,27 +18,26 @@ public class Blackjack implements InteractiveGame {
     private boolean finished;
     private String message;
 
-    /** тасует колоду перед раздачей */
+    /** Создаёт новую игру с перемешанной колодой */
     public Blackjack(Random random) {
-        this.deck.addAll(BlackjackUtils.createDeck());
-        Collections.shuffle(this.deck, random);
+        this.deck = new Deck(random);
     }
 
-    /** готовые руки и порядок колоды, без случайности */
-    public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deck) {
+    /** Конструктор для тестов: позволяет задать готовую последовательность карт */
+    public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deckCards) {
+        this.deck = new Deck(deckCards);
         this.playerHand.addAll(playerHand);
         this.dealerHand.addAll(dealerHand);
-        this.deck.addAll(deck);
     }
 
-    /** раздаёт по две карты и закрывает раунд, если у кого то 21 */
+    /** Раздаёт по две карты игроку и дилеру, проверяет наличие блэкджека */
     @Override
     public void start(int bet) {
         this.bet = bet;
-        playerHand.add(deck.remove(0));
-        dealerHand.add(deck.remove(0));
-        playerHand.add(deck.remove(0));
-        dealerHand.add(deck.remove(0));
+        playerHand.add(deck.drawCard());
+        dealerHand.add(deck.drawCard());
+        playerHand.add(deck.drawCard());
+        dealerHand.add(deck.drawCard());
 
         int pScore = BlackjackUtils.score(playerHand);
         int dScore = BlackjackUtils.score(dealerHand);
@@ -61,10 +60,10 @@ public class Blackjack implements InteractiveGame {
         }
     }
 
-    /** добирает карту игроку  перебор мнгновенное поражение */
+    /** Добавляет карту игроку; при переборе раунд завершается поражением */
     public void hit() {
         if (finished) return;
-        playerHand.add(deck.remove(0));
+        playerHand.add(deck.drawCard());
         if (BlackjackUtils.score(playerHand) > 21) {
             message = "Перебор! Ты проиграл.";
             delta = -bet;
@@ -72,12 +71,11 @@ public class Blackjack implements InteractiveGame {
         }
     }
 
-    /** дилер добирает до 17 и сравнивает очки */
-
+    /** Дилер добирает карты до 17 очков, затем сравниваются результаты */
     public void stand() {
         if (finished) return;
         while (BlackjackUtils.score(dealerHand) < 17) {
-            dealerHand.add(deck.remove(0));
+            dealerHand.add(deck.drawCard());
         }
         int p = BlackjackUtils.score(playerHand);
         int d = BlackjackUtils.score(dealerHand);
@@ -98,17 +96,16 @@ public class Blackjack implements InteractiveGame {
         finished = true;
     }
 
-
-    /** true, когда исход определён */
+    /** @return true, если раунд завершён и результат можно получить */
     @Override public boolean isFinished() { return finished; }
 
-    /** дельта: блэкджек 3:2, победа/поражение - ставка, ничья - ноль */
+    /** @return изменение депозита: блэкджек 3:2, победа/поражение ±ставка, ничья 0 */
     @Override public int getDelta() { return delta; }
 
     @Override public String id() { return "blackjack"; }
     @Override public String rules() { return new Phrases().GetBlackjack(); }
 
-    /** стол: свои карты всегда, карты дилера целиком - только после раунда */
+    /** Формирует текстовое представление стола: свои карты всегда, карты дилера полностью — только после завершения раунда */
     @Override
     public String state() {
         StringBuilder sb = new StringBuilder();
@@ -125,17 +122,12 @@ public class Blackjack implements InteractiveGame {
         }
         return sb.toString();
     }
+
     @Override
     public boolean processAction(String data) {
         if (isFinished()) return false;
-
-        if (data.equals("bj_hit")) {
-            this.hit();
-            return true;
-        } else if (data.equals("bj_stand")) {
-            this.stand();
-            return true;
-        }
+        if (data.equals("bj_hit")) { this.hit(); return true; }
+        if (data.equals("bj_stand")) { this.stand(); return true; }
         return false;
     }
 
@@ -143,5 +135,4 @@ public class Blackjack implements InteractiveGame {
     public List<String> actions() {
         return List.of("bj_hit", "bj_stand");
     }
-
 }
