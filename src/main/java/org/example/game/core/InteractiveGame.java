@@ -1,28 +1,22 @@
 package org.example.game.core;
 
-import java.util.Random;
+import java.util.List;
 
-public abstract class InteractiveGame extends Game {
-
-    /** пробрасывaет генератор в Game */
-    protected InteractiveGame(Random random) { super(random); }
-
+public interface InteractiveGame extends Game {
     /** даёт стартовые карты и фиксирует ставку */
-    public abstract void start(int bet);
+    void start(int bet);
 
-    /** добирает; при переборе раунд заканчивается поражением */
-    public abstract void hit();
-
-    /** Передаёт ход дилеру и подсчитывает исход */
-    public abstract void stand();
+    /** список действий, доступных игроку сейчас */
+    List<String> actions();
 
     /** true, когда раунд закрыт и результат можно забирать ууу */
-    public abstract boolean isFinished();
+    boolean isFinished();
 
     /** итоговый деп, считается только после isFinished() */
-    public abstract int getDelta();
+    int getDelta();
+
 
     /** ерсональный стол: свои карты всегда, карты дилера только после конца */
-    public abstract String state();
-    public abstract boolean processAction(String data);
+    String state();
+    boolean processAction(String data);
 }

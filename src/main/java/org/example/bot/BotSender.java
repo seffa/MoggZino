@@ -1,5 +1,7 @@
 package org.example.bot;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.ForwardMessage;
@@ -10,6 +12,8 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMa
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 public class BotSender {
+
+    private static final Logger log = LoggerFactory.getLogger(BotSender.class);
 
     private final TelegramLongPollingBot bot;
 
@@ -31,7 +35,7 @@ public class BotSender {
         try {
             bot.execute(sm);
         } catch (TelegramApiException e) {
-            e.printStackTrace();
+            log.error("Не удалось отправить сообщение в чат {}: {}", cid, e.getMessage());
         }
     }
 
@@ -45,6 +49,7 @@ public class BotSender {
             bot.execute(fm);
             return true;
         } catch (TelegramApiException e) {
+            log.error("Не удалось переслать сообщение из {} в {}: {}", fromChat, toChat, e.getMessage());
             return false;
         }
     }
@@ -57,7 +62,7 @@ public class BotSender {
         try {
             bot.execute(note);
         } catch (TelegramApiException e) {
-            e.printStackTrace();
+            log.error("Не удалось отправить видео-кружок в чат {}: {}", cid, e.getMessage());
         }
     }
 
@@ -68,7 +73,7 @@ public class BotSender {
         try {
             bot.execute(a);
         } catch (TelegramApiException e) {
-            e.printStackTrace();
+            log.error("Не удалось закрыть callback {}: {}", id, e.getMessage());
         }
     }
 }

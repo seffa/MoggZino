@@ -116,7 +116,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
                     : "💥 Соперник подстрелился! Ты забрал " + loserBet + " фишек.";
         }
 
-        String head = "Камера барабана" + chamber + " из " + CHAMBERS + ". Барабан крутили один раз, патрон один.";
+        String head = "Камера барабана " + chamber + " из " + CHAMBERS + ". Барабан крутили один раз, патрон один.";
         if (chamber > 1) head += "\nПредыдущие " + (chamber - 1) + " — щелчок.";
 
         return playerId == getCurrentPlayerId()

@@ -1,5 +1,7 @@
 package org.example;
 
+import java.util.Map;
+
 public class Phrases {
     private String Help;
     private String Greeting;
@@ -18,6 +20,8 @@ public class Phrases {
     private String ApologyAccepted;
     private String ApologyNotNeeded;
     private String ResetLocked;
+
+    private final Map<Integer, String> levelUpMessages;
 
     /** нaполняет все тексты бота. тут только строки, никакой логики */
     public Phrases(){
@@ -151,6 +155,11 @@ public class Phrases {
                 "Все 3 уровня пройдены.\n" +
                 "Депозит: {deposit} — порог достигнут.\n\n" +
                 "Ты обыграл казино.\n";
+
+        this.levelUpMessages = Map.of(
+                2, RulesLevel2,
+                3, RulesLevel3
+        );
     }
 
     /** справкa по кнопкaм и залам */
@@ -203,5 +212,9 @@ public class Phrases {
 
     /** сброс только при нуле, пока есть фишки играй */
     public String GetResetLocked(){ return ResetLocked; }
+
+    public String getLevelUpMessage(int level) {
+        return levelUpMessages.getOrDefault(level, "");
+    }
 }
 
