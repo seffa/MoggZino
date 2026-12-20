@@ -4,6 +4,7 @@ import org.example.game.core.GameFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Levels {
 
@@ -15,9 +16,29 @@ public class Levels {
             3, new Config(5000, List.of("upgrader", "blackjack"))
     );
 
+    /**
+     * Кэш уровней. Гарантирует, что объект Level для конкретного номера
+     * будет создан ровно один раз за всё время жизни приложения.
+     */
+    private static final Map<Integer, Level> CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Возвращает уровень из кэша или создаёт его, если его там ещё нет.
+     * Потокобезопасно благодаря computeIfAbsent.
+     */
+    public static Level get(int number, GameFactory factory) {
+        return CACHE.computeIfAbsent(number, n -> {
+            Config cfg = CONFIGS.get(n);
+            if (cfg == null) return null;
+            return new Level(n, cfg.threshold(), cfg.ids(), factory);
+        });
+    }
+
+    /**
+     * Оставляем как alias для обратной совместимости,
+     * чтобы не переписывать Player.java и другие места.
+     */
     public static Level create(int number, GameFactory factory) {
-        Config cfg = CONFIGS.get(number);
-        if (cfg == null) return null;
-        return new Level(number, cfg.threshold(), cfg.ids(), factory);
+        return get(number, factory);
     }
 }
