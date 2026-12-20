@@ -61,6 +61,21 @@ class SlotsTest {
     void textHasSeparators() { assertEquals("🍒 | 🍋 | BAR", Slots.text(spin(CHERRY, LEMON, BAR))); }
 
     @Test
+    void pickCoversEveryRollByWeight() {
+        int[] hits = new int[Symbol.values().length];
+        for (int roll = 0; roll < 100; roll++) {
+            int fixed = roll;
+            Symbol symbol = Symbol.pick(new Random() {
+                @Override public int nextInt(int bound) { return fixed; }
+            });
+            hits[symbol.ordinal()]++;
+        }
+        for (Symbol symbol : Symbol.values()) {
+            assertEquals(symbol.weight(), hits[symbol.ordinal()], symbol.name());
+        }
+    }
+
+    @Test
     void houseEdgeMatchesMathematicalExpectation() {
         double expectedDelta = 0.0;
         Symbol[] symbols = Symbol.values();

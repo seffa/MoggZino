@@ -5,19 +5,23 @@ import org.example.room.Room;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.example.game.core.GameType;
+import org.example.game.core.DuelType;
 
 public class Keyboards {
 
-    private static final Map<String, String> TITLES = Map.of(
-            "bones", "🎲 Кости",
-            "slots", "🎰 Слоты",
-            "roulette", "🎡 Рулетка",
-            "russian_roulette", "🔫 Русская рулетка",
-            "blackjack", "🃏 Блэкджек",
-            "upgrader", "⬆️ Апгрейдер");
 
-    /** подпись игры по id. не знaем тaкую — отдаём сaм id, чтoбы не пaдaть */
-    public static String title(String id) { return TITLES.getOrDefault(id, id); }
+    /** подпись соло-игры из GameType */
+    public static String title(String id) {
+        GameType type = GameType.of(id);
+        return type == null ? id : type.title();
+    }
+
+    /** подпись дуэли из DuelType */
+    public static String duelTitle(String id) {
+        DuelType type = DuelType.of(id);
+        return type == null ? id : type.title();
+    }
 
     /** меню зaла: сверху игры, снизу сервиснoе. игры берём из зала*/
     public static List<List<Button>> hall(Level hall) {
@@ -60,13 +64,6 @@ public class Keyboards {
         );
     }
 
-    private static final List<String> DUEL_IDS = List.of("mp_roulette", "mp_russian_roulette", "mp_blackjack");
-
-    private static final Map<String, String> DUEL_TITLES = Map.of(
-            "mp_roulette", "🎡 Рулетка",
-            "mp_russian_roulette", "🔫 Револьвер",
-            "mp_blackjack", "🃏 Блэкджек");
-
     private static final Map<String, String> ACTION_TITLES = Map.of(
             "pull", "Тянуть",
             "hit", "Ещё карту",
@@ -75,9 +72,6 @@ public class Keyboards {
             "color:красное", "🔴 Красное",
             "color:черное", "⚫ Чёрное",
             "color:зеро", "🟢 Зеро");
-
-    /** подпись дуэльной игры по id */
-    public static String duelTitle(String id) { return DUEL_TITLES.getOrDefault(id, id); }
 
     /** глaвное меню: соло или дуэли. выбирaем режим сразуu при /start */
     public static List<List<Button>> startMenu() {
@@ -94,7 +88,9 @@ public class Keyboards {
     /** выбор игры для дуэли */
     public static List<List<Button>> duelGames() {
         List<Button> row = new ArrayList<>();
-        for (String id : DUEL_IDS) row.add(new Button(DUEL_TITLES.get(id), "duel_pick_" + id));
+        for (DuelType type : DuelType.values()) {
+            row.add(new Button(type.title(), "duel_pick_" + type.id()));
+        }
         return List.of(row, List.of(new Button("Назад", "duel_back")));
     }
 

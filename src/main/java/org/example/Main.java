@@ -7,6 +7,8 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.Executors;
 
 public class Main {
     private static final Logger log = LoggerFactory.getLogger(Main.class);
@@ -49,11 +51,14 @@ public class Main {
             }
         }
 
-        try {
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();        try {
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
-            api.registerBot(new MoggzinBot(token, username, options, adminId));
-            log.info("бот запущен, админ: " + (adminId == 0 ? "не задан" : adminId));
+            MoggzinBot bot = new MoggzinBot(token, username, options, adminId, scheduler);            api.registerBot(bot);
+            Runtime.getRuntime().addShutdownHook(new Thread(bot::shutdown));
+            String adminLabel = adminId == 0 ? "не задан" : String.valueOf(adminId);
+            log.info("бот запущен, админ: {}", adminLabel);
         } catch (TelegramApiException e) {
+            scheduler.shutdownNow();
             log.error("Ошибка при регистрации бота в Telegram API", e);
         }
     }

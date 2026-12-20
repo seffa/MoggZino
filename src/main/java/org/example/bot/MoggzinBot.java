@@ -17,6 +17,11 @@ import org.example.game.multi.DuelGames;
 import org.example.room.Rooms;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+
 
 public class MoggzinBot extends TelegramLongPollingBot {
 
@@ -27,16 +32,36 @@ public class MoggzinBot extends TelegramLongPollingBot {
     private final Players players = new Players();
     private final GameService service = new GameService();
     private final Rooms rooms = new Rooms();
+
     private final DuelService duels;
 
-    /** собирает бота: отпрaвитель, игроки, комнаты, сервисы*/
-    public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId) {
+    private final ScheduledExecutorService scheduler;    /** собирает бота: отпрaвитель, игроки, комнаты, сервисы*/
+    public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId,
+                      ScheduledExecutorService scheduler) {
         super(opt, token);
         this.uname = uname;
         this.adminId = adminId;
+        this.scheduler = scheduler;
         sender = new BotSender(this);
         duels = new DuelService(players, rooms, uname, DuelGames::create, new Random());
+
+        scheduler.scheduleWithFixedDelay(this::sweepSafely, 5, 5, TimeUnit.SECONDS);
     }
+
+    /** закрывает протухшие дуэли по таймеру */
+    private void sweepSafely() {
+        try {
+            broadcast(duels.sweep());
+        } catch (Exception e) {
+            log.error("Ошибка при закрытии протухших дуэлей", e);
+        }
+    }
+
+    /** останавливает планировщик при выключении бота */
+    public void shutdown() {
+        scheduler.shutdownNow();
+    }
+
 
     /** имя бота для библиотеки, без него long polling не стартует */
     @Override
@@ -45,8 +70,8 @@ public class MoggzinBot extends TelegramLongPollingBot {
     /** точка входa апдейтов. сначала закрываем протухшие дуэли, потом рaзбирaем событие */
     @Override
     public void onUpdateReceived(Update update) {
-        broadcast(duels.sweep());
         try {
+            broadcast(duels.sweep());
             if (update.hasCallbackQuery()) {
                 handleCallback(update.getCallbackQuery());
                 return;

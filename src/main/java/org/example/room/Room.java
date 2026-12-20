@@ -20,6 +20,7 @@ public class Room {
     private final long hostId;
     private final int ante;
     private final String gameId;
+    private boolean voluntaryExit;
 
     private long lastActorId;
     private String lastAction = "";
@@ -142,7 +143,7 @@ public class Room {
     }
 
     /** тех луз, вышедший теряет ставку, соперник получает её минус рейк */
-    public synchronized void forfeit(long loserId) {
+    public synchronized void forfeit(long loserId, boolean voluntary) {
         long winnerId = opponentOf(loserId);
         int rake = ante * 2 * RAKE_PERCENT / 100;
         Map<Long, Integer> result = new HashMap<>();
@@ -150,9 +151,12 @@ public class Room {
         result.put(winnerId, ante - rake);
         payouts = result;
         forfeitLoserId = loserId;
+        voluntaryExit = voluntary;
         phase = Phase.DONE;
-        summary = "Ход не сделан вовремя или игрок вышел.";
+        summary = voluntary ? "Игрок вышел из дуэли." : "Ход не сделан вовремя.";
     }
+
+    public void forfeit(long loserId) { forfeit(loserId, false); }
 
     /** отмена до начала партии */
     public synchronized void cancel() {
@@ -181,7 +185,7 @@ public class Room {
         }
 
         if (lazy.size() == 1) {
-            forfeit(lazy.get(0));
+            forfeit(lazy.get(0), false);
         } else if (game.isFinished()) {
             finish();
         } else {
@@ -205,6 +209,11 @@ public class Room {
 
         if (phase == Phase.DONE) {
             if (forfeitLoserId != 0) {
+                if (voluntaryExit) {
+                    return userId == forfeitLoserId
+                            ? "Ты вышел из дуэли — ставка ушла сопернику."
+                            : "Соперник вышел из дуэли — ты победил.";
+                }
                 return userId == forfeitLoserId
                         ? "Ты не сделал ход вовремя — технический проигрыш."
                         : "Соперник не сделал ход вовремя — ты победил.";

@@ -1,15 +1,26 @@
 package org.example.hall;
 
 import org.example.game.core.GameFactory;
+import org.example.game.core.GameType;
+
+import java.util.List;
+import java.util.Map;
 
 public class Levels {
+
+    private record Config(int threshold, List<GameType> games) {}
+
+    private static final Map<Integer, Config> CONFIGS = Map.of(
+            1, new Config(0,    List.of(GameType.BONES, GameType.SLOTS)),
+            2, new Config(2000, List.of(GameType.ROULETTE, GameType.RUSSIAN_ROULETTE)),
+            3, new Config(5000, List.of(GameType.UPGRADER, GameType.BLACKJACK))
+    );
+
+    /** собирает зал из метаданных GameType; null — зала с таким номером нет */
     public static Level create(int number, GameFactory factory) {
-        /** тут мы залы выбираем ну свичом куда попадаешь */
-        return switch (number) {
-            case 1 -> new Level1(factory);
-            case 2 -> new Level2(factory);
-            case 3 -> new Level3(factory);
-            default -> null;
-        };
+        Config cfg = CONFIGS.get(number);
+        if (cfg == null) return null;
+        List<String> ids = cfg.games().stream().map(GameType::id).toList();
+        return new Level(number, cfg.threshold(), ids, factory);
     }
 }

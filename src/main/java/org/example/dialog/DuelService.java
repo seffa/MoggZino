@@ -156,13 +156,11 @@ public class DuelService {
             if (!rooms.join(room, id)) {
                 return List.of(new BotReply(id, "Комната уже занята.", Keyboards.duelMenu()));
             }
-
             MultiplayerGame game = factory.apply(room.gameId(), random);
             if (game == null) {
                 rooms.remove(room);
                 return List.of(new BotReply(id, "Эта игра пока недоступна.", Keyboards.duelMenu()));
             }
-
             room.start(game, rooms.now());
             return room.phase() == Room.Phase.DONE ? settle(room) : broadcast(room);
         }
@@ -192,7 +190,7 @@ public class DuelService {
                 rooms.remove(room);
                 return List.of(new BotReply(id, "Дуэль отменена.", keyboard(player)));
             }
-            room.forfeit(id);
+            room.forfeit(id, true);
             return settle(room);
         }
     }

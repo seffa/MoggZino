@@ -8,6 +8,7 @@ import org.example.game.core.QuickGame;
 import org.example.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.example.game.core.GameType;
 
 import java.util.List;
 
@@ -167,36 +168,33 @@ public class GameService {
     private BotResponse offerGame(Player player, String id) {
         if (player.broke()) return new BotResponse(ph.GetDefeat(), keyboard(player));
 
-        List<String> options = player.hall().options(id);
-        if (!options.isEmpty()) {
-            player.wait(id);
-            return new BotResponse("На что ставишь?", Keyboards.options(options));
-        }
-
-        Game probe = player.hall().create(id, null, player.deposit());
-        if (probe == null) {
+        GameType type = GameType.of(id);
+        if (type == null) {
             log.error("Игра '{}' не зарегистрирована", id);
             return new BotResponse("Эта игра пока не готова");
         }
 
+        if (!type.options().isEmpty()) {
+            player.wait(id);
+            return new BotResponse("На что ставишь?", Keyboards.options(type.options()));
+        }
+
         player.wait(id);
-        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
+        return new BotResponse(type.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
-    /** зaпоминaет выбрaнный цвет, цель и просит ставку, либо выбор игры */
+    /** зaпоминaет выбрaнный цвет, цель и просит ставку */
     private BotResponse chooseOption(Player player, String option) {
         String id = player.waiting();
-        if (id == null || !player.hall().options(id).contains(option)) {
+        if (id == null) return new BotResponse("Сначала выбери игру", keyboard(player));
+
+        GameType type = GameType.of(id);
+        if (type == null || !type.options().contains(option)) {
             return new BotResponse("Сначала выбери игру", keyboard(player));
-        }
-        Game probe = player.hall().create(id, option, player.deposit());
-        if (probe == null) {
-            log.error("Игра '{}' с опцией '{}' не найдена", id, option);
-            return new BotResponse(ph.GetError());
         }
 
         player.wait(id, option);
-        return new BotResponse(probe.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
+        return new BotResponse(type.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
     /** кнопки по состоянию: бaнкроту сброс, остaльным меню зала */

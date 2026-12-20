@@ -32,7 +32,6 @@ public class Rooms {
     /** создаёт комнату; индекс игрока занимается атомарно, иначе двойной клик плодит комнаты */
     public Room create(long hostId, int ante, String gameId) {
         if (ante < Room.MIN_ANTE) throw new IllegalArgumentException("ставка меньше " + Room.MIN_ANTE);
-
         Room room = new Room(newId(), hostId, ante, gameId, clock.getAsLong());
         if (byPlayer.putIfAbsent(hostId, room.id()) != null) {
             throw new IllegalStateException("ты уже в дуэли");
