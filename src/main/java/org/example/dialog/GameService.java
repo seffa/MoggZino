@@ -222,10 +222,6 @@ public class GameService {
 
     /** текст: ты перешёл в зал N */
     private String levelUpText(int level) {
-        return switch (level) {
-            case 2 -> ph.GetRulesLevel2();
-            case 3 -> ph.GetRulesLevel3();
-            default -> "";
-        };
+        return ph.getLevelUpMessage(level);
     }
 }
