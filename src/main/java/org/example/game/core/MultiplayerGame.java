@@ -11,6 +11,9 @@ public interface MultiplayerGame {
     /** текст правил */
     String rules();
 
+    /** текст действия для журнала стола, без «Ты/Соперник» */
+    String eventText(String action);
+
     /** стартует партию: фиксирует порядок игроков и их ставки */
     void start(List<Long> playerIds, Map<Long, Integer> bets);
 

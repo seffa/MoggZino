@@ -7,6 +7,7 @@ import java.util.Map;
 
 class StubDuelGame implements MultiplayerGame {
 
+
     private final Map<Long, Integer> deltas;
     private final boolean instant;
     private boolean finished;
@@ -21,6 +22,8 @@ class StubDuelGame implements MultiplayerGame {
 
     @Override public String id() { return "stub"; }
     @Override public String rules() { return "правила стаба"; }
+
+    @Override public String eventText(String action) { return "сделал ход"; }
 
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {

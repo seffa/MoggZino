@@ -17,6 +17,8 @@ class StubDuel implements MultiplayerGame {
 
     @Override public void start(List<Long> playerIds, Map<Long, Integer> bets) { }
 
+    @Override public String eventText(String action) { return "сделал ход"; }
+
     @Override
     public List<String> actionsFor(long playerId) { return finished ? List.of() : List.of("go"); }
 

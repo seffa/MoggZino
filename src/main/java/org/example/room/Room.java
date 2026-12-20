@@ -158,7 +158,6 @@ public class Room {
         forfeitLoserId = loserId;
         voluntaryExit = voluntary;
         phase = Phase.DONE;
-        summary = "Ход не сделан вовремя или игрок вышел.";
         log.warn("Комната {}: техническое поражение игрока {}, победитель {}", id, loserId, winnerId);
         summary = voluntary ? "Игрок вышел из дуэли." : "Ход не сделан вовремя.";
     }
@@ -215,16 +214,30 @@ public class Room {
     public synchronized String stateFor(long userId) {
         if (phase == Phase.OPEN) return "Ждём соперника. Ставка " + ante + ".";
 
-        if (phase == Phase.DONE) {
-            if (forfeitLoserId != 0) {
-                return userId == forfeitLoserId
-                        ? "Ты не сделал ход вовремя — технический проигрыш."
-                        : "Соперник не сделал ход вовремя — ты победил.";
+        if (phase == Phase.DONE && forfeitLoserId != 0) {
+            boolean loser = userId == forfeitLoserId;
+            if (voluntaryExit) {
+                return loser
+                        ? "Ты вышел из дуэли — ставка ушла сопернику."
+                        : "Соперник вышел из дуэли — ты победил.";
             }
-            if (!summary.isEmpty() && (game == null || !game.isFinished())) return summary;
+            return loser
+                    ? "Ты не сделал ход вовремя — технический проигрыш."
+                    : "Соперник не сделал ход вовремя — ты победил.";
+        }
+
+        if (phase == Phase.DONE && !summary.isEmpty() && (game == null || !game.isFinished())) {
+            return summary;
         }
 
         if (game != null) return game.getStateFor(userId);
         return summary;
+    }
+
+    /** строка о последнем ходе для этого игрока; пустая, если ходов ещё не было */
+    public synchronized String eventText(long userId) {
+        if (game == null || lastAction.isEmpty()) return "";
+        String who = lastActorId == userId ? "Ты" : "Соперник";
+        return who + " " + game.eventText(lastAction);
     }
 }
