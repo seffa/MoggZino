@@ -68,6 +68,12 @@ public class MultiplayerRoulette implements MultiplayerGame {
         return actions;
     }
 
+    @Override
+    public String eventText(String action) {
+        if (action.startsWith("color:")) return "выбрал " + action.substring(6);
+        return "сделал ход";
+    }
+
     /** запоминает цвет; когда выбрали оба - крутит колесо, закрывает партию */
     @Override
     public boolean makeMove(long playerId, String action) {

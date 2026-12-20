@@ -103,6 +103,14 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         return results;
     }
 
+    @Override
+    public String eventText(String action) {
+        return switch (action) {
+            case "pull" -> "тянул курок — щелчок, выжил";
+            case "fold" -> "сдался";
+            default -> "сделал ход";
+        };
+    }
 
     /** номер текущей гильзы? из 6 и сколько попыток уже было */
     @Override

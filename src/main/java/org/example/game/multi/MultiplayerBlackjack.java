@@ -59,6 +59,15 @@ public class MultiplayerBlackjack implements MultiplayerGame {
         return List.of("hit", "stand");
     }
 
+    @Override
+    public String eventText(String action) {
+        return switch (action) {
+            case "hit" -> "взял карту";
+            case "stand" -> "остановился";
+            default -> "сделал ход";
+        };
+    }
+
     /** Обрабатывает ход игрока: добавляет карту или передаёт ход; после второго игрока дилер добирает до 17 */
     @Override
     public boolean makeMove(long playerId, String action) {
