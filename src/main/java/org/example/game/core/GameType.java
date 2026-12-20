@@ -31,7 +31,8 @@ public enum GameType {
     UPGRADER("upgrader", "⬆️ Апгрейдер", List.of("Цель x2", "Цель x5", "Цель x10"),
             () -> new Phrases().GetUpgrader(),
             (random, option, balance) -> {
-                int target = switch (option == null ? "" : option) {
+                if (option == null) return null;
+                int target = switch (option) {
                     case "Цель x5" -> balance * 5;
                     case "Цель x10" -> balance * 10;
                     default -> balance * 2;

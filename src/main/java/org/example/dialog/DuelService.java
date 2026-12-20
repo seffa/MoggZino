@@ -108,6 +108,7 @@ public class DuelService {
         long id = player.userId();
         String gameId = pending.get(id);
         if (gameId == null) return List.of(new BotReply(id, "Сначала выбери игру.", Keyboards.duelMenu()));
+
         if (player.broke()) {
             pending.remove(id);
             return List.of(new BotReply(id, ph.GetDefeat(), Keyboards.broke()));
@@ -118,6 +119,10 @@ public class DuelService {
             ante = Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
             return List.of(new BotReply(id, ph.GetError()));
+        }
+
+        if (ante < Room.MIN_ANTE || ante > player.deposit()) {
+            return List.of(new BotReply(id, "Ставка от " + Room.MIN_ANTE + " до " + player.deposit() + "."));
         }
 
         pending.remove(id);
