@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 
 public class DuelService {
 
-    private static final Logger log = LoggerFactory.getLogger(Room.class);
+    private static final Logger log = LoggerFactory.getLogger(DuelService.class);
 
     private final Players players;
     private final Rooms rooms;
@@ -44,7 +44,7 @@ public class DuelService {
     /** ждём ли от него сумму ставки текстом */
     public boolean pending(long userId) { return pending.containsKey(userId); }
 
-    /** глaвное меню с приветствием. зaодно сбрасывaет ожидание ставки, чтобы /start всегда вытаскивал из затыка */
+    /** глaвное меню с приветствием. сбрасывaет ожидание ставки, чтобы /start всегда вытаскивал */
     public List<BotReply> startMenu(Player player) {
         player.stopWaiting();
         String text = ph.GetGreeting()
@@ -103,21 +103,21 @@ public class DuelService {
         return startMenu(player);
     }
 
-    /** проверяет ставку и создаёт комнату. ссылка для другa собирается тут */
+    /** проверяет ставку и создаёт комнату; выбранная игра сохраняется при кривом вводе */
     public List<BotReply> handleAnte(Player player, String text) {
         long id = player.userId();
-        String gameId = pending.get(id);          // было pending.remove(id)
+        String gameId = pending.get(id);
         if (gameId == null) return List.of(new BotReply(id, "Сначала выбери игру.", Keyboards.duelMenu()));
-        if (player.broke()) { pending.remove(id); return List.of(new BotReply(id, ph.GetDefeat(), Keyboards.broke())); }
+        if (player.broke()) {
+            pending.remove(id);
+            return List.of(new BotReply(id, ph.GetDefeat(), Keyboards.broke()));
+        }
 
         int ante;
         try {
             ante = Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            return List.of(new BotReply(id, ph.GetError()));      // игра остаётся выбранной
-        }
-        if (ante < Room.MIN_ANTE || ante > player.deposit()) {
-            return List.of(new BotReply(id, "Ставка от " + Room.MIN_ANTE + " до " + player.deposit() + "."));
+            return List.of(new BotReply(id, ph.GetError()));
         }
 
         pending.remove(id);
@@ -210,7 +210,7 @@ public class DuelService {
         return replies;
     }
 
-    /** рассылает обоим их вид столa: чей ход, чтo было, сколько времени. каждый видит своё, чужие карты не пaлит */
+    /** рассылает обоим их вид стола: чей ход, что было, сколько времени */
     private List<BotReply> broadcast(Room room) {
         List<BotReply> replies = new ArrayList<>();
         for (long userId : room.playerIds()) {
@@ -219,10 +219,8 @@ public class DuelService {
             StringBuilder text = new StringBuilder();
             text.append(actions.isEmpty() ? "⏳ Ход соперника\n" : "🎯 Твой ход\n");
 
-            if (!room.lastAction().isEmpty()) {
-                String who = room.lastActorId() == userId ? "Ты" : "Соперник";
-                text.append(who).append(" ").append(Keyboards.actionEvent(room.lastAction())).append("\n");
-            }
+            String event = room.eventText(userId);
+            if (!event.isEmpty()) text.append(event).append("\n");
 
             text.append("На ход: ").append(Room.TURN_TTL / 1000).append(" сек\n\n");
             text.append(room.stateFor(userId));
