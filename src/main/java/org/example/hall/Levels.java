@@ -23,4 +23,9 @@ public class Levels {
         List<String> ids = cfg.games().stream().map(GameType::id).toList();
         return new Level(number, cfg.threshold(), ids, factory);
     }
+
+    public static Integer threshold(int number) {
+        Config cfg = CONFIGS.get(number);
+        return cfg == null ? null : cfg.threshold();
+    }
 }

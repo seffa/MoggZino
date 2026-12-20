@@ -110,10 +110,10 @@ public class Player {
 
     /** повышает зал, пока депозит дотягивает до порога следующего */
     private void promote() {
-        Level next = Levels.create(hall.number() + 1, factory);
-        while (next != null && deposit >= next.threshold()) {
-            hall = next;
-            next = Levels.create(hall.number() + 1, factory);
+        Integer next = Levels.threshold(hall.number() + 1);
+        while (next != null && deposit >= next) {
+            hall = Levels.create(hall.number() + 1, factory);
+            next = Levels.threshold(hall.number() + 1);
         }
     }
 
