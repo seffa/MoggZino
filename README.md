@@ -217,9 +217,6 @@ MoggZino/
     │   │   │   └── multi/
     │   │   ├── hall/
     │   │   │   ├── Level.java
-    │   │   │   ├── Level1.java
-    │   │   │   ├── Level2.java
-    │   │   │   ├── Level3.java
     │   │   │   └── Levels.java
     │   │   ├── player/
     │   │   │   ├── Player.java

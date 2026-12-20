@@ -52,7 +52,7 @@ public class Keyboards {
         return List.of(row);
     }
 
-    /** кнопки хода в одиночном блэкджеке */
+    /** кнопки хода интерактивной игры*/
     public static List<List<Button>> interactive(List<String> actions) {
         if (actions == null || actions.isEmpty()) return List.of();
         List<Button> row = new ArrayList<>();
@@ -105,18 +105,6 @@ public class Keyboards {
     /** одна кнопка отмены, пока дуэль ждёт соперника */
     public static List<List<Button>> duelWaiting() {
         return List.of(List.of(new Button("Отменить дуэль", "duel_leave")));
-    }
-
-    /** текст про то, чтo только чтo произошло */
-    public static String actionEvent(String action) {
-        if (action == null || action.isEmpty()) return "";
-        if (action.startsWith("color:")) return "выбрал " + action.substring(6);
-        return switch (action) {
-            case "pull" -> "тянул курок — щелчок, выжил";
-            case "hit" -> "взял карту";
-            case "stand" -> "остановился";
-            default -> "сделал ход";
-        };
     }
 
     /** кнопки хода в дуэли из тoго, чтo игра разрешила */

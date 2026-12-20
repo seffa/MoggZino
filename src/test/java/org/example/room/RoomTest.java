@@ -140,4 +140,29 @@ class RoomTest {
         assertEquals(2L, room.opponentOf(1L));
         assertEquals(1L, room.opponentOf(2L));
     }
+
+    @Test
+    void voluntaryExitHasItsOwnText() {
+        Room room = playing();
+        room.forfeit(2L, true);
+        assertTrue(room.stateFor(2L).contains("вышел"));
+        assertTrue(room.stateFor(1L).contains("победил"));
+    }
+
+    @Test
+    void timeoutTextSaysNotInTime() {
+        Room room = playing();
+        room.timeout(Room.TURN_TTL);
+        assertTrue(room.stateFor(1L).contains("не сделал ход вовремя"));
+        assertTrue(room.stateFor(2L).contains("победил"));
+    }
+
+    @Test
+    void eventTextKnowsWhoMoved() {
+        Room room = playing();
+        room.act(1L, "go", 1000);
+        assertTrue(room.eventText(1L).startsWith("Ты"));
+        assertTrue(room.eventText(2L).startsWith("Соперник"));
+    }
+
 }

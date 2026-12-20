@@ -34,7 +34,8 @@ public class MoggzinBot extends TelegramLongPollingBot {
 
     private final DuelService duels;
 
-    private final ScheduledExecutorService scheduler;    /** собирает бота: отпрaвитель, игроки, комнаты, сервисы*/
+    /** собирает бота: отпрaвитель, игроки, комнаты, сервисы*/
+    private final ScheduledExecutorService scheduler;
     public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId,
                       ScheduledExecutorService scheduler) {
         super(opt, token);

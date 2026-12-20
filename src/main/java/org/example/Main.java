@@ -1,18 +1,20 @@
 package org.example;
 
 import org.example.bot.MoggzinBot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.DefaultBotOptions;
 import org.telegram.telegrambots.meta.TelegramBotsApi;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import java.util.concurrent.ScheduledExecutorService;
+
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 
 public class Main {
     private static final Logger log = LoggerFactory.getLogger(Main.class);
-    /** читает токен, имя, id админа и прокси из переменных окружения и стартует long polling. нет токена - выходим, а не падаем */
+
+    /** читает настройки из переменных окружения и стартует long polling; нет токена — выходим, а не падаем */
     public static void main(String[] args) {
         String token = System.getenv("TELEGRAM_BOT_TOKEN");
         String username = System.getenv("TELEGRAM_BOT_USERNAME");
@@ -37,26 +39,27 @@ public class Main {
         }
 
         DefaultBotOptions options = new DefaultBotOptions();
-        String ph = System.getenv("TELEGRAM_PROXY_HOST");
-        String pp = System.getenv("TELEGRAM_PROXY_PORT");
-        if (ph != null && !ph.isBlank() && pp != null && !pp.isBlank()) {
+        String proxyHost = System.getenv("TELEGRAM_PROXY_HOST");
+        String proxyPort = System.getenv("TELEGRAM_PROXY_PORT");
+        if (proxyHost != null && !proxyHost.isBlank() && proxyPort != null && !proxyPort.isBlank()) {
             try {
                 options.setProxyType(DefaultBotOptions.ProxyType.HTTP);
-                options.setProxyHost(ph);
-                options.setProxyPort(Integer.parseInt(pp));
-                log.info("прокси " + ph + ":" + pp);
+                options.setProxyHost(proxyHost);
+                options.setProxyPort(Integer.parseInt(proxyPort));
+                log.info("прокси {}:{}", proxyHost, proxyPort);
             } catch (NumberFormatException e) {
                 log.error("кривой порт прокси");
                 return;
             }
         }
 
-        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();        try {
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+        try {
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
-            MoggzinBot bot = new MoggzinBot(token, username, options, adminId, scheduler);            api.registerBot(bot);
+            MoggzinBot bot = new MoggzinBot(token, username, options, adminId, scheduler);
+            api.registerBot(bot);
             Runtime.getRuntime().addShutdownHook(new Thread(bot::shutdown));
-            String adminLabel = adminId == 0 ? "не задан" : String.valueOf(adminId);
-            log.info("бот запущен, админ: {}", adminLabel);
+            log.info("бот запущен, админ: {}", adminId == 0 ? "не задан" : adminId);
         } catch (TelegramApiException e) {
             scheduler.shutdownNow();
             log.error("Ошибка при регистрации бота в Telegram API", e);
