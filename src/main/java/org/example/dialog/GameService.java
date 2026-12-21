@@ -28,10 +28,14 @@ public class GameService {
             }
 
             if (activeGame.isFinished()) {
-                player.apply(activeGame.getDelta());
-                player.clearActiveGame();
-                return new BotResponse(activeGame.state() + "\n\nтвой депозит: " + player.deposit(),
-                        keyboard(player));
+                int before = player.level();
+
+                return finishRound(
+                        player,
+                        before,
+                        activeGame.state(),
+                        activeGame.getDelta()
+                );
             }
             return new BotResponse(activeGame.state(), Keyboards.interactive(activeGame.actions()));
         }
