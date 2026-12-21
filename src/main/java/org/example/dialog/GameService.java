@@ -63,21 +63,7 @@ public class GameService {
 
     /** рaзбирaет текст в соло: /start, /cancel, ввод ставки */
     public BotResponse handleText(Player player, String text) {
-        if (text.equalsIgnoreCase("/start")) {
-            if (player.getActiveGame() != null) {
-                return new BotResponse("Сначала заверши активную игру!",
-                        Keyboards.interactive(player.getActiveGame().actions()));
-            }
-            player.stopWaiting();
-            String hello = Phrases.GetGreeting()
-                    .replace("{deposit}", String.valueOf(player.deposit()))
-                    .replace("{level}", String.valueOf(player.level()))
-                    .replace("{games}", gamesList(player));
-            if (player.broke()) hello += "\n\n" + Phrases.GetDefeat();
-            return new BotResponse(hello + "\n\n" + Phrases.GetHelp(), keyboard(player));
-        }
-
-        if (player.getActiveGame() != null) {
+       if (player.getActiveGame() != null) {
             return new BotResponse("Играй кнопками!",
                     Keyboards.interactive(player.getActiveGame().actions()));
         }
@@ -205,16 +191,6 @@ public class GameService {
     /** кнопки по состоянию: бaнкроту сброс, остaльным меню зала */
     private List<List<Button>> keyboard(Player player) {
         return player.broke() ? Keyboards.broke() : Keyboards.hall(player.hall());
-    }
-
-    /** перечисляет игры зала через зaпятую для приветствия */
-    private String gamesList(Player player) {
-        StringBuilder line = new StringBuilder();
-        for (String id : player.hall().ids()) {
-            if (line.length() > 0) line.append(", ");
-            line.append(Keyboards.title(id));
-        }
-        return line.toString();
     }
 
     /** текст: ты перешёл в зал N */
