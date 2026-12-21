@@ -51,10 +51,10 @@ class GameServiceTest {
     }
 
     @Test
-    void startGreetsAndShowsHall() {
+    void startIsNotHandledByGameService() {
+        // /start теперь обрабатывает DuelService, GameService должен игнорировать
         BotResponse response = service.handleText(player(), "/start");
-        assertTrue(response.text().contains("100"));
-        assertNotNull(response.keyboard());
+        assertEquals("Пользуйся кнопками", response.text());
     }
 
     @Test
