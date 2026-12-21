@@ -17,6 +17,7 @@ public class Upgrader implements QuickGame {
     private int bet;
     private boolean win;
     private double multiplier;
+    private boolean played = false;
 
     public Upgrader(Random random, int currentBalance, int target) {
         this(random, currentBalance, target, random.nextInt(ROLL_RANGE));
@@ -49,6 +50,7 @@ public class Upgrader implements QuickGame {
     /**  цель достигнута , иначе минус ставка */
     @Override
     public int play(int bet) {
+        played = true;
         this.bet = bet;
         this.multiplier = calculateMultiplier(currentBalance, target, bet);
         double chance = calculateChance(multiplier);
@@ -61,6 +63,9 @@ public class Upgrader implements QuickGame {
     /** Показ исхода апгрейда было -> стало */
     @Override
     public String result() {
+        if (!played) {
+            return "Игра ещё не начата";
+        }
         double chance = calculateChance(multiplier);
 
         String res = "Цель: " + target + ", Ставка: " + bet + "\n" +

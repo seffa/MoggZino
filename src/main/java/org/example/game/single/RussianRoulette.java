@@ -10,6 +10,7 @@ public class RussianRoulette implements QuickGame {
     private final int firedChamber;
     private int bet;
     private boolean win;
+    private boolean played = false;
 
     public RussianRoulette(Random random) {
         this.bullets = random.nextInt(5) + 1;
@@ -55,11 +56,15 @@ public class RussianRoulette implements QuickGame {
     public int play(int bet) {
         this.bet = bet;
         this.win = isSurvived(bullets, firedChamber);
+        this.played = true;
         return payout(bet, win);
     }
 
     @Override
     public String result() {
+        if (!played) {
+            return "Игра ещё не начата";
+        }
         return resultText(bullets, win, bet);
     }
 }

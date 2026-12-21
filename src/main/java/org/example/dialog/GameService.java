@@ -103,7 +103,9 @@ public class GameService {
         final BotResponse[] out = new BotResponse[1];
         game.accept(new GameVisitor() {
             @Override public void visitQuick(QuickGame q) {
-                out[0] = finishRound(player, before, q.result(), q.play(bet));
+                int delta = q.play(bet);  // сначала играем
+                String result = q.result();  // потом получаем результат
+                out[0] = finishRound(player, before, result, delta);
             }
             @Override public void visitInteractive(InteractiveGame i) {
                 i.start(bet);
