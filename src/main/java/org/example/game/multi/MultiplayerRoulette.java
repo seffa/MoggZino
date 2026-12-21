@@ -27,7 +27,7 @@ public class MultiplayerRoulette implements MultiplayerGame {
 
     @Override
     public String rules() {
-        return new Phrases().GetRoulette();
+        return Phrases.GetRoulette();
     }
 
     /** фиксирует игроков и ставки, сбрасывает выбранные цвета */

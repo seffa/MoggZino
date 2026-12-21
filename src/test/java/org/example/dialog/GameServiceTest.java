@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class GameServiceTest {
 
     private final org.example.dialog.GameService service = new GameService();
-    private final Phrases ph = new Phrases();
 
     private Player player() { return new Player(1L, new GameFactory(new Random(7))); }
 
@@ -45,9 +44,9 @@ class GameServiceTest {
     @Test
     void apologyAcceptedOnlyWhenBroke() {
         Player player = player();
-        assertEquals(ph.GetApologyNotNeeded(), service.handleApology(player).text());
+        assertEquals(Phrases.GetApologyNotNeeded(), service.handleApology(player).text());
         player.apply(-100);
-        assertEquals(ph.GetApologyAccepted(), service.handleApology(player).text());
+        assertEquals(Phrases.GetApologyAccepted(), service.handleApology(player).text());
         assertTrue(player.canReset());
     }
 
@@ -85,7 +84,7 @@ class GameServiceTest {
     void nonNumericBetKeepsWaiting() {
         Player player = player();
         service.handleCallback(player, "menu_slots");
-        assertEquals(ph.GetError(), service.handleText(player, "десять").text());
+        assertEquals(Phrases.GetError(), service.handleText(player, "десять").text());
         assertEquals("slots", player.waiting());
     }
 
@@ -93,7 +92,7 @@ class GameServiceTest {
     void betAboveDepositRejected() {
         Player player = player();
         service.handleCallback(player, "menu_bones");
-        assertEquals(ph.GetError(), service.handleText(player, "101").text());
+        assertEquals(Phrases.GetError(), service.handleText(player, "101").text());
         assertEquals(100, player.deposit());
     }
 
@@ -106,13 +105,13 @@ class GameServiceTest {
 
     @Test
     void helpReturnsHelpText() {
-        assertEquals(ph.GetHelp(), service.handleCallback(player(), "menu_help").text());
+        assertEquals(Phrases.GetHelp(), service.handleCallback(player(), "menu_help").text());
     }
 
     @Test
     void resetLockedWhileHasChips() {
         Player player = player();
-        assertEquals(ph.GetResetLocked(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(Phrases.GetResetLocked(), service.handleCallback(player, "menu_reset").text());
         assertEquals(100, player.deposit());
     }
 
@@ -120,7 +119,7 @@ class GameServiceTest {
     void resetRequiresApology() {
         Player player = player();
         player.apply(-100);
-        assertEquals(ph.GetApologyRequest(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(Phrases.GetApologyRequest(), service.handleCallback(player, "menu_reset").text());
         assertEquals(0, player.deposit());
     }
 
@@ -138,7 +137,7 @@ class GameServiceTest {
     void brokePlayerCannotStartGame() {
         Player player = player();
         player.apply(-100);
-        assertEquals(ph.GetDefeat(), service.handleCallback(player, "menu_bones").text());
+        assertEquals(Phrases.GetDefeat(), service.handleCallback(player, "menu_bones").text());
         assertNull(player.waiting());
     }
 
@@ -164,7 +163,7 @@ class GameServiceTest {
         Player player = player();
         player.apply(4900);
         service.handleCallback(player, "menu_upgrader");
-        assertEquals(ph.GetError(), service.handleText(player, "10").text());
+        assertEquals(Phrases.GetError(), service.handleText(player, "10").text());
     }
 
     @Test

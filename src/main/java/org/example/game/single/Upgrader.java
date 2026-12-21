@@ -30,7 +30,7 @@ public class Upgrader implements QuickGame {
     }
 
     @Override public String id() { return "upgrader"; }
-    @Override public String rules() { return new Phrases().GetUpgrader(); }
+    @Override public String rules() { return Phrases.GetUpgrader(); }
 
 
 
