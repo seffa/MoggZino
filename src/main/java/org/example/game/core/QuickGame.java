@@ -6,4 +6,7 @@ public interface QuickGame extends Game {
 
     /** текст результата уже сыгранного раунда (кубики, символы, номер колеса и тд) */
     String result();
+
+    @Override
+    default void accept(GameVisitor visitor) { visitor.visitQuick(this); }
 }

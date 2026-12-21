@@ -1,13 +1,10 @@
 package org.example.dialog;
 
 import org.example.Phrases;
-import org.example.game.core.Game;
-import org.example.game.core.InteractiveGame;
-import org.example.game.core.QuickGame;
+import org.example.game.core.*;
 import org.example.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.example.game.core.GameType;
 
 import java.util.List;
 
@@ -63,7 +60,7 @@ public class GameService {
 
     /** рaзбирaет текст в соло: /start, /cancel, ввод ставки */
     public BotResponse handleText(Player player, String text) {
-       if (player.getActiveGame() != null) {
+        if (player.getActiveGame() != null) {
             return new BotResponse("Играй кнопками!",
                     Keyboards.interactive(player.getActiveGame().actions()));
         }
@@ -72,7 +69,7 @@ public class GameService {
             if (player.waiting() == null) {
                 return new BotResponse("Нечего отменять. Ты ни на что не ставишь.", keyboard(player));
             }
-            player.stopWaiting();  // ← просто используем существующий метод
+            player.stopWaiting();
             return new BotResponse("Ввод ставки отменен", keyboard(player));
         }
 
@@ -100,42 +97,25 @@ public class GameService {
             return new BotResponse(Phrases.GetError(), Keyboards.waitingForBet());
         }
 
-        if (game instanceof QuickGame quickGame) {
-            int before = player.level();
-            player.apply(quickGame.play(bet));
+        final int before = player.level();
+        player.stopWaiting();
 
-            String answer = quickGame.result() + "\nтвой депозит: " + player.deposit();
-            if (player.level() > before) {
-                answer += "\n\n" + levelUpText(player.level());
-                log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
+        final BotResponse[] out = new BotResponse[1];
+        game.accept(new GameVisitor() {
+            @Override public void visitQuick(QuickGame q) {
+                out[0] = finishRound(player, before, q.result(), q.play(bet));
             }
-
-            if (player.broke()) answer += "\n\n" + Phrases.GetDefeat();
-
-            return new BotResponse(answer, keyboard(player));
-        }
-
-        if (game instanceof InteractiveGame interactiveGame) {
-            int before = player.level();
-            player.setActiveGame(interactiveGame);
-            player.stopWaiting();
-            interactiveGame.start(bet);
-
-            if (interactiveGame.isFinished()) {
-                player.apply(interactiveGame.getDelta());
-                player.clearActiveGame();
-                String answer = interactiveGame.state() + "\n\nтвой депозит: " + player.deposit();
-                if (player.level() > before) {
-                    answer += "\n\n" + levelUpText(player.level());
-                    log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
+            @Override public void visitInteractive(InteractiveGame i) {
+                i.start(bet);
+                if (i.isFinished()) {
+                    out[0] = finishRound(player, before, i.state(), i.getDelta());
+                } else {
+                    player.setActiveGame(i);
+                    out[0] = new BotResponse(i.state(), Keyboards.interactive(i.actions()));
                 }
-                if (player.broke()) answer += "\n\n" + Phrases.GetDefeat();
-                return new BotResponse(answer, keyboard(player));
             }
-            return new BotResponse(interactiveGame.state(), Keyboards.interactive(interactiveGame.actions()));
-        }
-
-        return new BotResponse(Phrases.GetError());
+        });
+        return out[0];
     }
 
     /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, чтo кружок пока не нужен */
@@ -196,5 +176,20 @@ public class GameService {
     /** текст: ты перешёл в зал N */
     private String levelUpText(int level) {
         return Phrases.getLevelUpMessage(level);
+    }
+
+    /** единая пост-обработка раунда: дельта + депозит + лвл-ап + дефит */
+    private BotResponse finishRound(Player player, int before, String resultText, int delta) {
+        player.apply(delta);
+        player.clearActiveGame();
+
+        String answer = resultText + "\n\nтвой депозит: " + player.deposit();
+        if (player.level() > before) {
+            answer += "\n\n" + levelUpText(player.level());
+            log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
+        }
+        if (player.broke()) answer += "\n\n" + Phrases.GetDefeat();
+
+        return new BotResponse(answer, keyboard(player));
     }
 }

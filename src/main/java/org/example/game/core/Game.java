@@ -6,4 +6,7 @@ public interface Game {
 
     /**  текст правил для показа игроку */
     String rules();
+
+    /** диспетчеризация раунда без instanceof в сервисе */
+    void accept(GameVisitor visitor);
 }
