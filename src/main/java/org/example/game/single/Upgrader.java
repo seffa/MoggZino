@@ -58,7 +58,7 @@ public class Upgrader implements QuickGame {
     @Override
     public String result() {
         if (!played) {
-            return "Игра ещё не начата";
+            throw new IllegalStateException("Игра ещё не начата");
         }
         double chance = calculateChance(multiplier);
 

@@ -8,6 +8,7 @@ import java.util.Random;
 public class Slots implements QuickGame{
     private static final int REELS = 3;
     private final Symbol[] spin = new Symbol[REELS];
+    private boolean played = false;
 
 
     /** крутит три барабана по весам символов */
@@ -40,7 +41,20 @@ public class Slots implements QuickGame{
         return line.toString();
     }
 
-    @Override public int play(int bet) { return payout(spin, bet); }
-    @Override public String result() { return text(spin); }
+    @Override
+    public int play(int bet) {
+        int delta = payout(spin, bet);
+        played = true;
+        return delta;
+    }
+
+    @Override
+    public String result() {
+        if (!played) {
+            throw new IllegalStateException("Игра ещё не начата");
+        }
+        return text(spin);
+    }
+
     public Symbol[] spin() { return spin.clone(); }
 }

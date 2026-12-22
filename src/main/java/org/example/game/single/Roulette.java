@@ -8,6 +8,7 @@ import java.util.Random;
 public class Roulette implements QuickGame{
     private final int number;
     private final Color betOn;
+    private boolean played = false;
 
     /** фиксирует цвет ставки и крутит колесо 1 ра- */
     public Roulette(Random random, Color betOn) {
@@ -33,10 +34,17 @@ public class Roulette implements QuickGame{
     }
 
     @Override
-    public int play(int bet) { return payout(number, betOn, bet); }
+    public int play(int bet) {
+        int delta = payout(number, betOn, bet);
+        played = true;
+        return delta;
+    }
 
     @Override
     public String result() {
+        if (!played) {
+            throw new IllegalStateException("Игра ещё не начата");
+        }
         return resultText(number);
     }
 

@@ -59,7 +59,7 @@ public class RussianRoulette implements QuickGame {
     @Override
     public String result() {
         if (!played) {
-            return "Игра ещё не начата";
+            throw new IllegalStateException("Игра ещё не начата");
         }
         return resultText(bullets, win, bet);
     }

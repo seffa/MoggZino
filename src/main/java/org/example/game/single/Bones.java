@@ -7,6 +7,7 @@ import java.util.Random;
 
 public class Bones implements QuickGame {
     private final Roll roll;
+    private boolean played = false;
 
     /** бросает два кубика один раз, сразу фиксит результат */
     public Bones(Random random) {
@@ -27,10 +28,21 @@ public class Bones implements QuickGame {
     }
 
     /** итог этого раунда при ставке. */
-    @Override public int play(int bet) { return payout(roll, bet); }
+    @Override
+    public int play(int bet) {
+        int delta = payout(roll, bet);
+        played = true;
+        return delta;
+    }
 
     /** показ уже выпавших кубиков. */
-    @Override public String result() { return text(roll); }
+    @Override
+    public String result() {
+        if (!played) {
+            throw new IllegalStateException("Игра ещё не начата");
+        }
+        return text(roll);
+    }
 
     /** выпавший бросок только для тестов */
     public Roll roll() { return roll; }
