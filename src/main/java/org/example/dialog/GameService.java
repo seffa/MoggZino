@@ -146,8 +146,8 @@ public class GameService {
 
         return game.accept(new GameVisitor<BotResponse>() {
             @Override public BotResponse visitQuick(QuickGame q) {
-                int delta = q.play(bet);
-                return finishRound(player, before, q.result(), delta);
+                RoundResult round = q.play(bet);
+                return finishRound(player, before, round.text(), round.delta());
             }
 
             @Override public BotResponse visitInteractive(InteractiveGame i) {

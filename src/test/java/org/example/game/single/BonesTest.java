@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.example.game.core.RoundResult;
 
 class BonesTest {
 
@@ -49,22 +50,9 @@ class BonesTest {
     void textShowsSum() { assertEquals("🎲 3 + 4 = 7", Bones.text(new Roll(3, 4))); }
 
     @Test
-    void resultBeforePlayThrowsException() {
-        Bones game = new Bones(new Random(1));
-
-        assertThrows(
-                IllegalStateException.class,
-                game::result
-        );
-    }
-
-    @Test
-    void resultAfterPlayIsAvailable() {
-        Bones game = new Bones(new Random(1));
-
-        game.play(10);
-
-        assertNotNull(game.result());
-        assertFalse(game.result().isBlank());
+    void playReturnsDeltaAndText() {
+        RoundResult round = new Bones(new Random(1)).play(10);
+        assertTrue(round.text().contains("🎲"));
+        assertTrue(round.delta() >= -10 && round.delta() <= 30);
     }
 }

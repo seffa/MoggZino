@@ -2,21 +2,20 @@ package org.example.game.single;
 
 import org.example.game.common.Symbol;
 import org.example.game.core.QuickGame;
+import org.example.game.core.RoundResult;
 
 import java.util.Random;
 
-public class Slots implements QuickGame{
+public class Slots implements QuickGame {
     private static final int REELS = 3;
     private final Symbol[] spin = new Symbol[REELS];
-    private boolean played = false;
-
 
     /** крутит три барабана по весам символов */
     public Slots(Random random) {
         for (int i = 0; i < REELS; i++) spin[i] = Symbol.pick(random);
     }
 
-    /** три одинаковых — ставка на множитель символа, два-ноль, все разные-минус ставка. */
+    /** три одинаковых — ставка на множитель символа, два — ноль, все разные — минус ставка */
     public static int payout(Symbol[] spin, int bet) {
         int best = 1;
         for (Symbol symbol : spin) {
@@ -31,7 +30,7 @@ public class Slots implements QuickGame{
         return -bet;
     }
 
-    /** расклад стр чз | */
+    /** расклад строкой через | */
     public static String text(Symbol[] spin) {
         StringBuilder line = new StringBuilder();
         for (Symbol symbol : spin) {
@@ -41,19 +40,10 @@ public class Slots implements QuickGame{
         return line.toString();
     }
 
+    /** играет раунд: дельта и текст считаются вместе */
     @Override
-    public int play(int bet) {
-        int delta = payout(spin, bet);
-        played = true;
-        return delta;
-    }
-
-    @Override
-    public String result() {
-        if (!played) {
-            throw new IllegalStateException("Игра ещё не начата");
-        }
-        return text(spin);
+    public RoundResult play(int bet) {
+        return new RoundResult(payout(spin, bet), text(spin));
     }
 
     public Symbol[] spin() { return spin.clone(); }

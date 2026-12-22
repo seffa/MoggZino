@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.example.game.core.RoundResult;
 
 class RouletteTest {
 
@@ -68,22 +69,8 @@ class RouletteTest {
     }
 
     @Test
-    void resultBeforePlayThrowsException() {
-        Roulette game = new Roulette(new Random(1), Color.RED);
-
-        assertThrows(
-                IllegalStateException.class,
-                game::result
-        );
-    }
-
-    @Test
-    void resultAfterPlayIsAvailable() {
-        Roulette game = new Roulette(new Random(1), Color.RED);
-
-        game.play(10);
-
-        assertNotNull(game.result());
-        assertFalse(game.result().isBlank());
+    void playReturnsDeltaAndText() {
+        RoundResult round = new Roulette(new Random(1), Color.RED).play(10);
+        assertTrue(round.text().contains("выпало"));
     }
 }

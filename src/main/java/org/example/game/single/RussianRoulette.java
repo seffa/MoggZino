@@ -1,20 +1,19 @@
 package org.example.game.single;
 
 import org.example.game.core.QuickGame;
+import org.example.game.core.RoundResult;
 
 import java.util.Random;
 
 public class RussianRoulette implements QuickGame {
     private final int bullets;
     private final int firedChamber;
-    private int bet;
-    private boolean win;
-    private boolean played = false;
 
     public RussianRoulette(Random random) {
         this(random.nextInt(5) + 1, random.nextInt(6));
     }
 
+    /** конструктор для тестов: патроны и камора заданы явно */
     public RussianRoulette(int bullets, int firedChamber) {
         this.bullets = bullets;
         this.firedChamber = firedChamber;
@@ -25,21 +24,17 @@ public class RussianRoulette implements QuickGame {
         return firedChamber >= bullets;
     }
 
-    /** расчет вывода */
+    /** расчет выплаты */
     public static int payout(int bet, boolean survived) {
-        if (survived) {
-            return bet / 2;
-        } else {
-            return -bet;
-        }
+        return survived ? bet / 2 : -bet;
     }
 
-    /** как стрельнул итог */
+    /** текст исхода выстрела */
     public static String resultText(int bullets, boolean survived, int bet) {
         String res = "В барабане было патронов: " + bullets + "\n";
         if (survived) {
             res += "Курок щелкнул вхолостую. Повезло повезло!\n";
-            res += "Выигрыш: +" + bet/2;
+            res += "Выигрыш: +" + bet / 2;
         } else {
             res += "💥 Выстрел! Ты застрелился...\n";
             res += "Потеряно: -" + bet;
@@ -47,19 +42,10 @@ public class RussianRoulette implements QuickGame {
         return res;
     }
 
+    /** играет раунд: дельта и текст считаются вместе */
     @Override
-    public int play(int bet) {
-        this.bet = bet;
-        this.win = isSurvived(bullets, firedChamber);
-        this.played = true;
-        return payout(bet, win);
-    }
-
-    @Override
-    public String result() {
-        if (!played) {
-            throw new IllegalStateException("Игра ещё не начата");
-        }
-        return resultText(bullets, win, bet);
+    public RoundResult play(int bet) {
+        boolean survived = isSurvived(bullets, firedChamber);
+        return new RoundResult(payout(bet, survived), resultText(bullets, survived, bet));
     }
 }

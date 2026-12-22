@@ -228,7 +228,7 @@ class PlayerTest {
             int bet = Math.min(10, player.deposit());
             Game game = player.hall().create(i % 2 == 0 ? "bones" : "slots", null, player.deposit());
             if (game instanceof QuickGame qg) {
-                player.apply(qg.play(bet));
+                player.apply(qg.play(bet).delta());
             }
             assertTrue(player.deposit() >= 0);
         }

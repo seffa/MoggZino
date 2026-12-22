@@ -1,17 +1,8 @@
 package org.example.game.core;
 
 public interface QuickGame extends Game {
-    /** играет один раунд и возвращает изменение депа: минус, ноль, плюс */
-    int play(int bet);
-
-    /**
-     * Возвращает текст результата уже сыгранного раунда.
-     *
-     * Вызывать только после play(int).
-     *
-     * @throws IllegalStateException если игра ещё не была сыграна.
-     */
-    String result();
+    /** играет раунд и сразу отдаёт дельту и текст; отдельного result() нет, порядок вызовов не важен */
+    RoundResult play(int bet);
 
     @Override
     default <R> R accept(GameVisitor<R> visitor) { return visitor.visitQuick(this); }

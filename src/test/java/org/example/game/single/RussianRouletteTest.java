@@ -1,5 +1,6 @@
 package org.example.game.single;
 
+import org.example.game.core.RoundResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -10,64 +11,51 @@ class RussianRouletteTest {
 
     @Test
     void winPaysHalfBet() {
-        RussianRoulette game = new RussianRoulette(2, 3);
-        assertEquals(50, game.play(100));
+        assertEquals(50, new RussianRoulette(2, 3).play(100).delta());
     }
 
     @Test
     void losePaysFullBet() {
-        RussianRoulette game = new RussianRoulette(4, 1);
-        assertEquals(-100, game.play(100));
+        assertEquals(-100, new RussianRoulette(4, 1).play(100).delta());
     }
 
     @Test
     void lastChamberSafeWhenFiveBullets() {
-        RussianRoulette game = new RussianRoulette(5, 5);
-        assertEquals(50, game.play(100));
+        assertEquals(50, new RussianRoulette(5, 5).play(100).delta());
     }
 
     @Test
     void firstChamberLethalWhenOneBullet() {
-        RussianRoulette game = new RussianRoulette(1, 0);
-        assertEquals(-100, game.play(100));
+        assertEquals(-100, new RussianRoulette(1, 0).play(100).delta());
     }
 
     @Test
     void oddBetIsRoundedDown() {
-        RussianRoulette game = new RussianRoulette(1, 5);
-        assertEquals(50, game.play(101));
+        assertEquals(50, new RussianRoulette(1, 5).play(101).delta());
     }
 
     @Test
     void bulletsStayInRange() {
         Random random = new Random(42);
         for (int i = 0; i < 1000; i++) {
-            RussianRoulette game = new RussianRoulette(random);
-            assertNotNull(game);
+            assertNotNull(new RussianRoulette(random));
         }
     }
 
     @Test
     void textShowsOutcome() {
-        RussianRoulette win = new RussianRoulette(1, 2);
-        win.play(100);
-        assertTrue(win.result().contains("вхолостую"));
-        assertTrue(win.result().contains("+50"));
+        RoundResult win = new RussianRoulette(1, 2).play(100);
+        assertTrue(win.text().contains("вхолостую"));
+        assertTrue(win.text().contains("+50"));
 
-        RussianRoulette lose = new RussianRoulette(3, 1);
-        lose.play(100);
-        assertTrue(lose.result().contains("Выстрел"));
-        assertTrue(lose.result().contains("-100"));
+        RoundResult lose = new RussianRoulette(3, 1).play(100);
+        assertTrue(lose.text().contains("Выстрел"));
+        assertTrue(lose.text().contains("-100"));
     }
 
     @Test
-    void resultBeforePlayThrowsException() {
-        RussianRoulette game =
-                new RussianRoulette(2, 3);
-
-        assertThrows(
-                IllegalStateException.class,
-                game::result
-        );
+    void playIsRepeatableAndOrderIndependent() {
+        RussianRoulette game = new RussianRoulette(2, 3);
+        assertEquals(game.play(100), game.play(100));
     }
 }

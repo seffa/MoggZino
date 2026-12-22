@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.example.game.core.RoundResult;
 
 class UpgraderTest {
 
@@ -20,20 +21,12 @@ class UpgraderTest {
 
     @Test
     void winReturnsTargetDifference() {
-        // Баланс 1000, цель 2000. Форсируем выигрышный ролл (0).
-        Upgrader game = new Upgrader(1000, 2000, 0);
-        int payout = game.play(100);
-
-        // Выигрыш должен вернуть дельту: 2000 - 1000 = 1000
-        assertEquals(1000, payout);
+        assertEquals(1000, new Upgrader(1000, 2000, 0).play(100).delta());
     }
 
     @Test
     void loseReturnsNegativeBet() {
-        Upgrader game = new Upgrader(1000, 2000, 9999);
-        int payout = game.play(100);
-
-        assertEquals(-100, payout);
+        assertEquals(-100, new Upgrader(1000, 2000, 9999).play(100).delta());
     }
 
     @Test
@@ -53,7 +46,7 @@ class UpgraderTest {
         int totalDelta = 0;
         for (int i = 0; i < rounds; i++) {
             Upgrader game = new Upgrader(random, currentBalance, target);
-            totalDelta += game.play(bet);
+            totalDelta += game.play(bet).delta();
         }
 
         double expectedLoss = rounds * bet * -0.05;
@@ -63,25 +56,17 @@ class UpgraderTest {
 
     @Test
     void textShowsDetails() {
-        Upgrader game = new Upgrader(1000, 2000, 0);
-        game.play(100);
-
-        String result = game.result();
-        assertTrue(result.contains("Цель: 2000"));
-        assertTrue(result.contains("Ставка: 100"));
-        assertTrue(result.contains("x11.00"));
-        assertTrue(result.contains("8.6%"));
-        assertTrue(result.contains("УСПЕХ"));
+        RoundResult round = new Upgrader(1000, 2000, 0).play(100);
+        assertTrue(round.text().contains("Цель: 2000"));
+        assertTrue(round.text().contains("Ставка: 100"));
+        assertTrue(round.text().contains("x11.00"));
+        assertTrue(round.text().contains("8.6%"));
+        assertTrue(round.text().contains("УСПЕХ"));
     }
 
     @Test
-    void resultBeforePlayThrowsException() {
-        Upgrader game =
-                new Upgrader(1000, 2000, 0);
-
-        assertThrows(
-                IllegalStateException.class,
-                game::result
-        );
+    void playIsRepeatableAndOrderIndependent() {
+        Upgrader game = new Upgrader(1000, 2000, 0);
+        assertEquals(game.play(100), game.play(100));
     }
 }

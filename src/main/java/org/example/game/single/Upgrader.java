@@ -1,6 +1,7 @@
 package org.example.game.single;
 
 import org.example.game.core.QuickGame;
+import org.example.game.core.RoundResult;
 
 import java.util.Locale;
 import java.util.Random;
@@ -12,11 +13,6 @@ public class Upgrader implements QuickGame {
     private final int currentBalance;
     private final int target;
     private final int roll;
-
-    private int bet;
-    private boolean win;
-    private double multiplier;
-    private boolean played = false;
 
     /** создаёт игру со случайным броском */
     public Upgrader(Random random, int currentBalance, int target) {
@@ -42,33 +38,19 @@ public class Upgrader implements QuickGame {
         return roll < chance * ROLL_RANGE;
     }
 
-    /**  цель достигнута , иначе минус ставка */
+    /** играет раунд: цель достигнута — прирост до цели, иначе минус ставка */
     @Override
-    public int play(int bet) {
-        played = true;
-        this.bet = bet;
-        this.multiplier = calculateMultiplier(currentBalance, target, bet);
+    public RoundResult play(int bet) {
+        double multiplier = calculateMultiplier(currentBalance, target, bet);
         double chance = calculateChance(multiplier);
-        this.win = isWin(roll, chance);
+        boolean win = isWin(roll, chance);
 
-        if (win) return target - currentBalance;
-        return -bet;
+        int delta = win ? target - currentBalance : -bet;
+        String text = "Цель: " + target + ", Ставка: " + bet + "\n"
+                + "Множитель: x" + String.format(Locale.US, "%.2f", multiplier) + "\n"
+                + "Шанс: " + String.format(Locale.US, "%.1f", chance * 100) + "%\n\n"
+                + (win ? "УСПЕХ! Ты достиг цели." : "ПРОВАЛ. Ставка сгорела.");
+
+        return new RoundResult(delta, text);
     }
-
-    /** Показ исхода апгрейда было -> стало */
-    @Override
-    public String result() {
-        if (!played) {
-            throw new IllegalStateException("Игра ещё не начата");
-        }
-        double chance = calculateChance(multiplier);
-
-        String res = "Цель: " + target + ", Ставка: " + bet + "\n" +
-                "Множитель: x" + String.format(Locale.US, "%.2f", multiplier) + "\n" +
-                "Шанс: " + String.format(Locale.US, "%.1f", chance * 100) + "%\n\n";
-
-        res += win ? "УСПЕХ! Ты достиг цели." : "ПРОВАЛ. Ставка сгорела.";
-        return res;
-    }
-
 }

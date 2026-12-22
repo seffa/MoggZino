@@ -9,6 +9,7 @@ import java.util.Random;
 
 import static org.example.game.common.Symbol.*;
 import static org.junit.jupiter.api.Assertions.*;
+import org.example.game.core.RoundResult;
 
 class SlotsTest {
 
@@ -95,22 +96,9 @@ class SlotsTest {
     }
 
     @Test
-    void resultBeforePlayThrowsException() {
-        Slots game = new Slots(new Random(1));
-
-        assertThrows(
-                IllegalStateException.class,
-                game::result
-        );
-    }
-
-    @Test
-    void resultAfterPlayIsAvailable() {
-        Slots game = new Slots(new Random(1));
-
-        game.play(10);
-
-        assertNotNull(game.result());
-        assertFalse(game.result().isBlank());
+    void playReturnsDeltaAndText() {
+        RoundResult round = new Slots(new Random(1)).play(10);
+        assertTrue(round.text().contains("|"));
+        assertFalse(round.text().isBlank());
     }
 }
