@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.example.hall.Levels;
 import java.util.List;
+import org.example.game.core.GameVisitor;
 
 public class GameService {
 
@@ -126,24 +127,21 @@ public class GameService {
         final int before = player.level();
         player.stopWaiting();
 
-        final BotResponse[] out = new BotResponse[1];
-        game.accept(new GameVisitor() {
-            @Override public void visitQuick(QuickGame q) {
-                int delta = q.play(bet);  // сначала играем
-                String result = q.result();  // потом получаем результат
-                out[0] = finishRound(player, before, result, delta);
+        return game.accept(new GameVisitor<BotResponse>() {
+            @Override public BotResponse visitQuick(QuickGame q) {
+                int delta = q.play(bet);
+                return finishRound(player, before, q.result(), delta);
             }
-            @Override public void visitInteractive(InteractiveGame i) {
+
+            @Override public BotResponse visitInteractive(InteractiveGame i) {
                 i.start(bet);
                 if (i.isFinished()) {
-                    out[0] = finishRound(player, before, i.state(), i.getDelta());
-                } else {
-                    player.setActiveGame(i);
-                    out[0] = new BotResponse(i.state(), Keyboards.interactive(i.actions()));
+                    return finishRound(player, before, i.state(), i.getDelta());
                 }
+                player.setActiveGame(i);
+                return new BotResponse(i.state(), Keyboards.interactive(i.actions()));
             }
         });
-        return out[0];
     }
 
     /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, чтo кружок пока не нужен */

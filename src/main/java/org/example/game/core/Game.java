@@ -8,5 +8,6 @@ public interface Game {
     String rules();
 
     /** диспетчеризация раунда без instanceof в сервисе */
-    void accept(GameVisitor visitor);
+    <R> R accept(GameVisitor<R> visitor);
+
 }

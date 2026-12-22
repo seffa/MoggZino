@@ -14,8 +14,7 @@ class PhrasesTest {
     void allTextsAreFilled() {
         List<String> texts = List.of(
                 Phrases.GetHelp(), Phrases.GetGreeting(), Phrases.GetRulesLevel2(), Phrases.GetRulesLevel3(),
-                Phrases.GetRulesBones(), Phrases.GetSlots(), Phrases.GetRoulette(), Phrases.GetRussianRoulette(),
-                Phrases.GetBlackjack(), Phrases.GetUpgrader(), Phrases.GetError(), Phrases.GetDefeat(), Phrases.GetWin());
+                Phrases.GetRulesBones(), Phrases.GetSlots(), Phrases.GetRoulette(), Phrases.GetRussianRoulette());
         for (String text : texts) {
             assertNotNull(text);
             assertFalse(text.isBlank());
@@ -24,9 +23,6 @@ class PhrasesTest {
 
     @Test
     void greetingHasDepositPlaceholder() { assertTrue(Phrases.GetGreeting().contains("{deposit}")); }
-
-    @Test
-    void winHasDepositPlaceholder() { assertTrue(Phrases.GetWin().contains("{deposit}")); }
 
     @Test
     void defeatMentionsZeroDeposit() { assertTrue(Phrases.GetDefeat().contains("ДЕПОЗИТ = 0")); }

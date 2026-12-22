@@ -30,12 +30,6 @@ public class Room {
     private String lastAction = "";
     private long forfeitLoserId;
 
-    /** кто сделал последний ход */
-    public synchronized long lastActorId() { return lastActorId; }
-
-    /** код последнего действа - по нему строится текст события */
-    public synchronized String lastAction() { return lastAction; }
-
     private long guestId;
     private MultiplayerGame game;
     private Phase phase = Phase.OPEN;

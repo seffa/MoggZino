@@ -84,7 +84,7 @@ public class Rooms {
         }
     }
 
-    /** закрывает протухшие комнаты под локом каждой; вызывается на каждом апдейте */
+    /** закрывает протухшие комнаты на каждом апдейте */
     public List<Room> sweep() {
         long now = clock.getAsLong();
         List<Room> closed = new ArrayList<>();

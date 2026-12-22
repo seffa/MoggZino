@@ -104,8 +104,18 @@ class GameServiceTest {
     }
 
     @Test
-    void helpReturnsHelpText() {
-        assertEquals(Phrases.GetHelp(), service.handleCallback(player(), "menu_help").text());
+    void helpListsHallsFromMetadata() {
+        String text = service.handleCallback(player(), "menu_help").text();
+        assertTrue(text.contains("Зал 3 — вход от 5000 фишек. Игры: ⬆️ Апгрейдер, 🃏 Блэкджек."));
+        assertFalse(text.contains("{halls}"));
+    }
+
+    @Test
+    void helpMentionsDuels() {
+        String text = service.handleCallback(player(), "menu_help").text();
+        assertTrue(text.contains("ПРАВИЛА ИГРЫ"));
+        assertTrue(text.contains("ДУЭЛИ"));
+        assertTrue(text.contains("минимум 10"));
     }
 
     @Test
@@ -189,15 +199,6 @@ class GameServiceTest {
         Player player = player();
         player.setActiveGame(rigged());
         assertTrue(service.handleCallback(player, "menu_bones").text().contains("Неверное действие"));
-    }
-
-    @Test
-    void helpListsHallsFromMetadata() {
-        String text = service.handleCallback(player(), "menu_help").text();
-        assertTrue(text.contains("Зал 3"));
-        assertTrue(text.contains("Апгрейдер"));
-        assertFalse(text.contains("{halls}"));
-        assertTrue(text.contains("ДУЭЛИ"));
     }
 
     @Test

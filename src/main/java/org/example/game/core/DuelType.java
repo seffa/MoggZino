@@ -21,6 +21,12 @@ public enum DuelType {
     private final Supplier<String> rules;
     private final Function<Random, MultiplayerGame> creator;
 
+    /** создаёт игру по id; null — такой игры нет. единственная точка стыка комнат с играми */
+    public static MultiplayerGame createById(String id, Random random) {
+        DuelType type = of(id);
+        return type == null ? null : type.create(random);
+    }
+
     DuelType(String id, String title, Supplier<String> rules,
              Function<Random, MultiplayerGame> creator) {
         this.id = id;

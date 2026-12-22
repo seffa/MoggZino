@@ -8,5 +8,5 @@ public interface QuickGame extends Game {
     String result();
 
     @Override
-    default void accept(GameVisitor visitor) { visitor.visitQuick(this); }
+    default <R> R accept(GameVisitor<R> visitor) { return visitor.visitQuick(this); }
 }

@@ -1,10 +1,7 @@
 package org.example.game.core;
 
-/**
- * Посетитель игрового раунда. GameService не знает конкретных подтипов —
- * игра сама диспетчеризует вызов через accept().
- */
-public interface GameVisitor {
-    void visitQuick(QuickGame game);
-    void visitInteractive(InteractiveGame game);
+/** посетитель игр: возвращает результат вместо записи в массив */
+public interface GameVisitor<R> {
+    R visitQuick(QuickGame game);
+    R visitInteractive(InteractiveGame game);
 }

@@ -13,7 +13,7 @@ import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.example.dialog.BotReply;
 import org.example.dialog.DuelService;
-import org.example.game.multi.DuelGames;
+import org.example.game.core.DuelType;
 import org.example.room.Rooms;
 import java.util.List;
 import java.util.Random;
@@ -23,6 +23,8 @@ import java.util.concurrent.TimeUnit;
 
 
 public class MoggzinBot extends TelegramLongPollingBot {
+
+
 
     private static final Logger log = LoggerFactory.getLogger(MoggzinBot.class);
     private final String uname;
@@ -43,7 +45,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         this.adminId = adminId;
         this.scheduler = scheduler;
         sender = new BotSender(this);
-        duels = new DuelService(players, rooms, uname, DuelGames::create, new Random());
+        duels = new DuelService(players, rooms, uname, DuelType::createById, new Random());
 
         scheduler.scheduleWithFixedDelay(this::sweepSafely, 5, 5, TimeUnit.SECONDS);
     }
@@ -71,7 +73,6 @@ public class MoggzinBot extends TelegramLongPollingBot {
     @Override
     public void onUpdateReceived(Update update) {
         try {
-            broadcast(duels.sweep());
             if (update.hasCallbackQuery()) {
                 handleCallback(update.getCallbackQuery());
                 return;
