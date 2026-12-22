@@ -21,7 +21,7 @@ public class RussianRoulette implements QuickGame {
         this.firedChamber = firedChamber;
     }
 
-    /** стреллк жив? */
+    /** стрелок жив? */
     public static boolean isSurvived(int bullets, int firedChamber) {
         return firedChamber >= bullets;
     }
