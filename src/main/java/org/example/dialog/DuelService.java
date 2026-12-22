@@ -6,6 +6,7 @@ import org.example.player.Player;
 import org.example.player.Players;
 import org.example.room.Room;
 import org.example.room.Rooms;
+import org.example.game.core.DuelType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -87,8 +88,12 @@ public class DuelService {
             return startMenu(player);
         }
         if (data.startsWith("duel_pick_")) {
-            pending.put(id, data.substring(10));
-            return List.of(new BotReply(id, "Введи ставку от " + Room.MIN_ANTE + " до " + player.deposit() + ":"));
+            String gameId = data.substring(10);
+            pending.put(id, gameId);
+            DuelType type = DuelType.of(gameId);
+            String rules = type == null ? "" : type.rules() + "\n\n";
+            return List.of(new BotReply(id, rules + "Введи ставку от " + Room.MIN_ANTE
+                    + " до " + player.deposit() + ":"));
         }
         if (data.startsWith("duel_join_")) return join(player, data.substring(10));
         if (data.startsWith("duel_act_")) return act(player, data.substring(9));

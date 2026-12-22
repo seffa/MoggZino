@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.example.hall.Levels;
 import java.util.List;
-import org.example.game.core.GameVisitor;
 
 public class GameService {
 
@@ -144,7 +143,7 @@ public class GameService {
         });
     }
 
-    /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, чтo кружок пока не нужен */
+    /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, что кружок пока не нужен */
     public BotResponse handleApology(Player player) {
         if (!player.apologize()) return new BotResponse(Phrases.GetApologyNotNeeded(), keyboard(player));
         return new BotResponse(Phrases.GetApologyAccepted(), keyboard(player));

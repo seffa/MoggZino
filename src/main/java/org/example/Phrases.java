@@ -4,7 +4,6 @@ import java.util.Map;
 
 public class Phrases {
 
-    // Все поля static final — инициализируются сразу при объявлении
     public static final String Help = "ПРАВИЛА ИГРЫ\n\n" +
             "Управление через кнопки под сообщениями.\n\n" +
             "КАК ИГРАТЬ:\n" +
@@ -136,7 +135,6 @@ public class Phrases {
     public static final String ResetLocked = "Сброс доступен только при нулевом депозите.\n" +
             "Пока есть фишки — играй.";
 
-    // Мапа инициализируется ПОСЛЕ всех полей, когда RulesLevel2 и RulesLevel3 уже заполнены
     private static final Map<Integer, String> LEVEL_UP_MESSAGES = Map.of(
             2, RulesLevel2,
             3, RulesLevel3

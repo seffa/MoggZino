@@ -200,6 +200,13 @@ class DuelServiceTest {
     }
 
     @Test
+    void pickShowsDuelRules() {
+        String text = duels.handleCallback(host(), "duel_pick_mp_roulette").get(0).text();
+        assertTrue(text.contains("РУЛЕТКА"));
+        assertTrue(text.contains("Введи ставку"));
+    }
+
+    @Test
     void unknownCallbackDoesNotBreakRoom() {
         playing();
         duels.handleCallback(host(), "duel_чушь");

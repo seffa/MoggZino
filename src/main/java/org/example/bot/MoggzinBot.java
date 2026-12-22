@@ -35,9 +35,9 @@ public class MoggzinBot extends TelegramLongPollingBot {
     private final Rooms rooms = new Rooms();
 
     private final DuelService duels;
-
-    /** собирает бота: отправитель, игроки, комнаты, сервисы*/
     private final ScheduledExecutorService scheduler;
+
+    /** собирает бота: отправитель, игроки, комнаты, сервисы */
     public MoggzinBot(String token, String uname, DefaultBotOptions opt, long adminId,
                       ScheduledExecutorService scheduler) {
         super(opt, token);
@@ -69,7 +69,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
     @Override
     public String getBotUsername() { return uname; }
 
-    /** точка входа апдейтов. сначала закрываем протухшие дуэли, потом разбираем событие */
+    /** точка входа апдейтов: только маршрутизация, протухшие дуэли закрывает планировщик */
     @Override
     public void onUpdateReceived(Update update) {
         try {

@@ -63,7 +63,7 @@ public class Keyboards {
     }
 
 
-    /** кнопка отмены, пока ждём ставку текстом. чтобы чел не застрял в режиме ввода нaввсегда */
+    /** кнопка отмены, пока ждём ставку текстом. чтобы чел не застрял в режиме ввода навсегда */
     public static List<List<Button>> waitingForBet() {
         return List.of(
                 List.of(new Button("❌ Отмена", "cancel_bet"))
@@ -107,7 +107,7 @@ public class Keyboards {
         return List.of(List.of(new Button("Отменить дуэль", "duel_leave")));
     }
 
-    /** кнопки хода в дуэли из того, чтo игра разрешила */
+    /** кнопки хода в дуэли из того что игрок разрешил */
     public static List<List<Button>> duel(List<String> actions) {
         List<List<Button>> rows = new ArrayList<>();
         List<Button> row = new ArrayList<>();
