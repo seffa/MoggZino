@@ -35,7 +35,7 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     @Override public String id() { return "mp_russian_roulette"; }
 
-    @Override public String rules() { return Phrases.GetRussianRoulette(); }
+    @Override public String rules() { return Phrases.RUSSIAN_ROULETTE_RULES; }
 
     /** кладет пулю в рандом патронник 1..6 и передаёт ход первому игроку */
     @Override

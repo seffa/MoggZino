@@ -4,7 +4,7 @@ import java.util.Map;
 
 public class Phrases {
 
-    public static final String Help = "ПРАВИЛА ИГРЫ\n\n" +
+    public static final String HELP = "ПРАВИЛА ИГРЫ\n\n" +
             "Управление через кнопки под сообщениями.\n\n" +
             "КАК ИГРАТЬ:\n" +
             "1. Нажми кнопку с названием игры.\n" +
@@ -28,21 +28,21 @@ public class Phrases {
             "• Не успел походить или вышел — техническое поражение.\n" +
             "• Открытая дуэль ждёт соперника 24 часа, потом отменяется без списаний.\n";
 
-    public static final String RulesLevel2 = "🎉 ВЫ ПЕРЕШЛИ В ЗАЛ 2\n\n" +
+    public static final String LEVEL_UP_2 = "🎉 ВЫ ПЕРЕШЛИ В ЗАЛ 2\n\n" +
             "Порог входа: 2000 фишек\n" +
             "Доступные игры: {games}\n";
 
-    public static final String RulesLevel3 = "🏆 ВЫ ПЕРЕШЛИ В ЗАЛ 3\n\n" +
+    public static final String LEVEL_UP_3 = "🏆 ВЫ ПЕРЕШЛИ В ЗАЛ 3\n\n" +
             "Порог входа: 5000 фишек\n" +
             "Доступные игры: {games}\n" +
             "Это финальный зал.\n";
 
-    public static final String Greeting = "ДОБРО ПОЖАЛОВАТЬ!\n\n" +
+    public static final String GREETING = "ДОБРО ПОЖАЛОВАТЬ!\n\n" +
             "Твой депозит: {deposit}\n" +
             "Текущий зал: {level}\n" +
             "Доступные игры: {games}";
 
-    public static final String Bones = "🎲 КОСТИ\n\n" +
+    public static final String BONES_RULES = "🎲 КОСТИ\n\n" +
             "Бросаешь два кубика.\n\n" +
             "Правила:\n" +
             "• Сумма 7 или 11 → выигрыш ×3\n" +
@@ -53,7 +53,7 @@ public class Phrases {
             "🎲 1 + 1 = 2 → проигрыш\n" +
             "🎲 2 + 3 = 5 → возврат ставки\n";
 
-    public static final String Slots = "СЛОТЫ\n" +
+    public static final String SLOTS_RULES = "СЛОТЫ\n" +
             "\n" +
             "Три барабана. Три символа.\n" +
             "Выигрыш — когда все три символа совпали.\n" +
@@ -72,7 +72,7 @@ public class Phrases {
             "\uD83C\uDF52 | \uD83C\uDF52 | \uD83C\uDF4B  → возврат ставки\n" +
             "BAR | 7 | \uD83C\uDF52  → проигрыш";
 
-    public static final String Roulette = "\uD83C\uDFB0 РУЛЕТКА\n" +
+    public static final String ROULETTE_RULES = "\uD83C\uDFB0 РУЛЕТКА\n" +
             "\n" +
             "Колесо выдаёт число от 0 до 36.\n" +
             "\n" +
@@ -88,7 +88,7 @@ public class Phrases {
             "\uD83D\uDFE2 Зеро, выпало 0 → ставка ×36\n" +
             "\n";
 
-    public static final String RussianRoulette = "🔫 РУССКАЯ РУЛЕТКА\n" +
+    public static final String RUSSIAN_ROULETTE_RULES = "🔫 РУССКАЯ РУЛЕТКА\n" +
             "\n" +
             "Барабан на 6 гнезд. Внутри случайно заряжено от 1 до 5 патронов.\n" +
             "\n" +
@@ -99,7 +99,7 @@ public class Phrases {
             "\n" +
             "Чем больше патронов в барабане, тем выше риск!\n";
 
-    public static final String Blackjack = "🃏 БЛЭКДЖЕК\n\n" +
+    public static final String BLACKJACK_RULES = "🃏 БЛЭКДЖЕК\n\n" +
             "Цель игры — набрать очки, максимально близкие к 21, но не больше.\n\n" +
             "Правила:\n" +
             "• Карты 2-10 считаются по номиналу.\n" +
@@ -109,84 +109,71 @@ public class Phrases {
             "• При ничьей ставка возвращается.\n\n" +
             "Ты получаешь карты, дилер добирает до 17 очков. Побеждает тот, у кого больше очков.";
 
-    public static final String Upgrader = "⬆️ АПГРЕЙДЕР\n\n" +
+    public static final String UPGRADER_RULES = "⬆️ АПГРЕЙДЕР\n\n" +
             "Выбери множитель цели (x2, x5, x10).\n" +
             "Затем введи сумму ставки.\n\n" +
             "Если повезет — твой депозит мгновенно вырастет до цели.\n" +
             "Если нет — ставка сгорит.";
 
-    public static final String Error = "ошибка! некорректный ввод";
+    public static final String ERROR = "ошибка! некорректный ввод";
 
-    public static final String Defeat = "ДЕПОЗИТ = 0\n\n" +
+    public static final String DEFEAT = "ДЕПОЗИТ = 0\n\n" +
             "Ты проиграл.\n\n" +
             "Чтобы начать заново:\n" +
             "1. Пришли кружок с извинениями за проигрыш.\n" +
             "2. Нажми кнопку Сброс.\n\n";
 
-    public static final String ApologyRequest = "Сброс пока закрыт.\n\n" +
+    public static final String APOLOGY_REQUEST = "Сброс пока закрыт.\n\n" +
             "Пришли кружок с извинениями за проигрыш, потом нажми Сброс";
 
-    public static final String ApologyAccepted = "Извинения приняты ✅\n\n" +
+    public static final String APOLOGY_ACCEPTED = "Извинения приняты ✅\n\n" +
             "Теперь нажми Сброс: депозит вернётся к 100, зал — к первому.";
 
-    public static final String ApologyNotNeeded = "Кружок нужен только после проигрыша.\n" +
+    public static final String APOLOGY_NOT_NEEDED = "Кружок нужен только после проигрыша.\n" +
             "Сейчас у тебя есть фишки — играй.";
 
-    public static final String ResetLocked = "Сброс доступен только при нулевом депозите.\n" +
+    public static final String RESET_LOCKED = "Сброс доступен только при нулевом депозите.\n" +
             "Пока есть фишки — играй.";
 
+    public static final String DUEL_ROULETTE_RULES =
+            "🎡 ДУЭЛЬНАЯ РУЛЕТКА\n\n" +
+                    "Оба игрока делают одинаковые ставки.\n" +
+                    "1. Первый игрок выбирает один из трёх цветов: красное, чёрное или зеро.\n" +
+                    "2. Второй игрок выбирает один из двух оставшихся цветов.\n" +
+                    "3. Колесо выдаёт число от 0 до 36.\n\n" +
+                    "Если выпавший цвет совпал с твоим — ты выигрываешь ставку соперника.\n" +
+                    "Если никто не угадал — обе ставки проиграны.\n" +
+                    "С выигрыша удерживается комиссия казино 5% от общего банка.";
+
+    public static final String DUEL_RUSSIAN_ROULETTE_RULES =
+            "🔫 ДУЭЛЬНАЯ РУССКАЯ РУЛЕТКА\n\n" +
+                    "В барабане 6 камер и 1 патрон. Положение патрона определяется в начале игры.\n\n" +
+                    "Игроки ходят по очереди. В свой ход можно:\n" +
+                    "• Выстрелить — если патрона нет, ход переходит сопернику.\n" +
+                    "• Сдаться — это поражение.\n\n" +
+                    "Тот, кто попал на патрон или сдался, проигрывает свою ставку.\n" +
+                    "Соперник получает эту ставку за вычетом комиссии казино 5% от общего банка.";
+
+    public static final String DUEL_BLACKJACK_RULES =
+            "🃏 ДУЭЛЬНЫЙ БЛЭКДЖЕК\n\n" +
+                    "Каждый игрок и дилер получают по две карты.\n\n" +
+                    "Очки карт:\n" +
+                    "• Карты 2–10 — по номиналу.\n" +
+                    "• Валет, Дама, Король — по 10 очков.\n" +
+                    "• Туз — 11 очков или 1, если иначе будет перебор.\n\n" +
+                    "Сначала ходит первый игрок, затем второй.\n" +
+                    "В свой ход можно взять карту или остановиться.\n" +
+                    "После ходов обоих игроков дилер добирает карты до 17 очков.\n\n" +
+                    "Если только один игрок победил дилера — он выигрывает ставку соперника.\n" +
+                    "Если оба победили дилера — выигрывает игрок с большим количеством очков.\n" +
+                    "При равенстве очков между игроками выплаты нет.\n" +
+                    "Если оба проиграли дилеру — обе ставки проиграны.\n" +
+                    "С выигрыша удерживается комиссия казино 5% от общего банка.";
+
     private static final Map<Integer, String> LEVEL_UP_MESSAGES = Map.of(
-            2, RulesLevel2,
-            3, RulesLevel3
+            2, LEVEL_UP_2,
+            3, LEVEL_UP_3
     );
-
-    /** справка по кнопкам и залам */
-    public static String GetHelp() { return Help; }
-
-    /** приветствие с плейсхолдерами: депозит, зал, игры. подставляем в сервисе */
-    public static String GetGreeting() { return Greeting; }
-
-    /** текст перехода во второй зал */
-    public static String GetRulesLevel2() { return RulesLevel2; }
-
-    /** текст перехода в третий зал */
-    public static String GetRulesLevel3() { return RulesLevel3; }
-
-    /** правила костей */
-    public static String GetRulesBones() { return Bones; }
-
-    /** правила слотов */
-    public static String GetSlots() { return Slots; }
-
-    /** правила рулетки */
-    public static String GetRoulette() { return Roulette; }
-
-    /** правила русской рулетки */
-    public static String GetRussianRoulette() { return RussianRoulette; }
-
-    /** правила блэкджека */
-    public static String GetBlackjack() { return Blackjack; }
-
-    /** правила апгрейдера */
-    public static String GetUpgrader() { return Upgrader; }
-
-    /** общий текст на кривой ввод */
-    public static String GetError() { return Error; }
-
-    /** текст проигрыша: депозит ноль, нужен кружок и сброс */
-    public static String GetDefeat() { return Defeat; }
-
-    /** просьба прислать кружок, пока сброс закрыт */
-    public static String GetApologyRequest() { return ApologyRequest; }
-
-    /** извинения приняты, жми сброс */
-    public static String GetApologyAccepted() { return ApologyAccepted; }
-
-    /** кружок нужен только после проигрыша, сейчас играй */
-    public static String GetApologyNotNeeded() { return ApologyNotNeeded; }
-
-    /** сброс только при нуле, пока есть фишки играй */
-    public static String GetResetLocked() { return ResetLocked; }
 
     /** Возвращает сообщение о переходе на уровень, или пустую строку */
     public static String getLevelUpMessage(int level) {

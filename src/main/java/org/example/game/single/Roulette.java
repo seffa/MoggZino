@@ -17,7 +17,7 @@ public class Roulette implements QuickGame{
     }
 
     @Override public String id() { return "roulette"; }
-    @Override public String rules() { return Phrases.GetRoulette(); }
+    @Override public String rules() { return Phrases.ROULETTE_RULES; }
 
     /** крутка колеса: равновероятный номер 0-36 */
     public static int spinWheel(Random random) {

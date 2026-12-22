@@ -12,9 +12,9 @@ import java.util.function.Supplier;
 /** единый источник правды про дуэльные игры */
 public enum DuelType {
 
-    ROULETTE("mp_roulette", "🎡 Рулетка", Phrases::GetRoulette, MultiplayerRoulette::new),
-    RUSSIAN("mp_russian_roulette", "🔫 Револьвер", Phrases::GetRussianRoulette, MultiplayerRussianRoulette::new),
-    BLACKJACK("mp_blackjack", "🃏 Блэкджек", Phrases::GetBlackjack, MultiplayerBlackjack::new);
+    ROULETTE("mp_roulette", "🎡 Рулетка", () -> Phrases.DUEL_ROULETTE_RULES, MultiplayerRoulette::new),
+    RUSSIAN("mp_russian_roulette", "🔫 Револьвер",() -> Phrases.DUEL_RUSSIAN_ROULETTE_RULES, MultiplayerRussianRoulette::new),
+    BLACKJACK("mp_blackjack", "🃏 Блэкджек", () -> Phrases.DUEL_BLACKJACK_RULES, MultiplayerBlackjack::new);
 
     private final String id;
     private final String title;

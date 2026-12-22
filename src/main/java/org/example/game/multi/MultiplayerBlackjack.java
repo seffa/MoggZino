@@ -24,7 +24,7 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     }
 
     @Override public String id() { return "mp_blackjack"; }
-    @Override public String rules() { return Phrases.GetBlackjack(); }
+    @Override public String rules() { return Phrases.BLACKJACK_RULES; }
 
     /** Перемешивает колоду и раздаёт по две карты обоим игрокам и дилеру */
     @Override

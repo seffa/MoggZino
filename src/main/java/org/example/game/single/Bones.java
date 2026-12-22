@@ -15,7 +15,7 @@ public class Bones implements QuickGame {
     }
 
     @Override public String id() { return "bones"; }
-    @Override public String rules() { return Phrases.GetRulesBones(); }
+    @Override public String rules() { return Phrases.BONES_RULES; }
 
 
     /** подсчет: 7/11 — плюс утроенная ставка, 2/12 — минус ставка, либо ноль*/

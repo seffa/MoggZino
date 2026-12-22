@@ -17,7 +17,7 @@ public class Slots implements QuickGame{
     }
 
     @Override public String id() { return "slots"; }
-    @Override public String rules() { return Phrases.GetSlots(); }
+    @Override public String rules() { return Phrases.SLOTS_RULES; }
 
     /** три одинаковых — ставка на множитель символа, два-ноль, все разные-минус ставка. */
     public static int payout(Symbol[] spin, int bet) {

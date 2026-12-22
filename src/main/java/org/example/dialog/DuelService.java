@@ -47,17 +47,17 @@ public class DuelService {
     /** главное меню с приветствием. сбрасывает ожидание ставки, чтобы /start всегда вытаскивал */
     public List<BotReply> startMenu(Player player) {
         player.stopWaiting();
-        String text = Phrases.GetGreeting()
+        String text = Phrases.GREETING
                 .replace("{deposit}", String.valueOf(player.deposit()))
                 .replace("{level}", String.valueOf(player.level()))
                 .replace("{games}", gamesList(player));
-        if (player.broke()) text += "\n\n" + Phrases.GetDefeat();
+        if (player.broke()) text += "\n\n" + Phrases.DEFEAT;
         return List.of(new BotReply(player.userId(), text, keyboard(player)));
     }
 
     /** меню соло-зала. банкроту вместо игр показываем сброс */
     public List<BotReply> soloMenu(Player player) {
-        if (player.broke()) return List.of(new BotReply(player.userId(), Phrases.GetDefeat(), Keyboards.broke()));
+        if (player.broke()) return List.of(new BotReply(player.userId(), Phrases.DEFEAT, Keyboards.broke()));
         return List.of(new BotReply(player.userId(),
                 "Зал " + player.level() + ". Выбирай игру:", Keyboards.hall(player.hall())));
     }
@@ -115,14 +115,14 @@ public class DuelService {
 
         if (player.broke()) {
             pending.remove(id);
-            return List.of(new BotReply(id, Phrases.GetDefeat(), Keyboards.broke()));
+            return List.of(new BotReply(id, Phrases.DEFEAT, Keyboards.broke()));
         }
 
         int ante;
         try {
             ante = Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            return List.of(new BotReply(id, Phrases.GetError()));
+            return List.of(new BotReply(id, Phrases.ERROR));
         }
 
         if (ante < Room.MIN_ANTE || ante > player.deposit()) {
@@ -161,7 +161,7 @@ public class DuelService {
         if (room == null) return List.of(new BotReply(id, "Дуэль не найдена или уже закрыта.", Keyboards.duelMenu()));
         if (room.has(id)) return List.of(new BotReply(id, "Ты уже в этой дуэли.", Keyboards.duelWaiting()));
         if (busy(id)) return List.of(new BotReply(id, "Сначала закончи свою дуэль."));
-        if (player.broke()) return List.of(new BotReply(id, Phrases.GetDefeat(), Keyboards.broke()));
+        if (player.broke()) return List.of(new BotReply(id, Phrases.DEFEAT, Keyboards.broke()));
         if (player.deposit() < room.ante()) {
             return List.of(new BotReply(id, "Нужно " + room.ante() + " фишек, у тебя " + player.deposit() + "."));
         }
@@ -251,7 +251,7 @@ public class DuelService {
             String text = room.stateFor(entry.getKey())
                     + "\n\nИтог: " + entry.getValue()
                     + "\nТвой депозит: " + player.deposit();
-            if (player.broke()) text += "\n\n" + Phrases.GetDefeat();
+            if (player.broke()) text += "\n\n" + Phrases.DEFEAT;
 
             replies.add(new BotReply(entry.getKey(), text, keyboard(player)));
         }

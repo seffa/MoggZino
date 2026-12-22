@@ -21,7 +21,7 @@ public class GameService {
                     .append(threshold == 0 ? "старт" : "вход от " + threshold + " фишек")
                     .append(". Игры: ").append(gamesText(number)).append(".\n");
         }
-        return Phrases.GetHelp().replace("{halls}", halls.toString().trim());
+        return Phrases.HELP.replace("{halls}", halls.toString().trim());
     }
 
     /** подписи игр зала через запятую */
@@ -103,7 +103,7 @@ public class GameService {
         if (id == null) return new BotResponse("Пользуйся кнопками", keyboard(player));
         if (player.broke()) {
             player.stopWaiting();
-            return new BotResponse(Phrases.GetDefeat(), keyboard(player));
+            return new BotResponse(Phrases.DEFEAT, keyboard(player));
         }
 
         int bet;
@@ -111,16 +111,16 @@ public class GameService {
             bet = Integer.parseInt(text);
         } catch (NumberFormatException e) {
             log.warn("Игрок {} ввёл не число: '{}'", player.userId(), text);
-            return new BotResponse(Phrases.GetError(), Keyboards.waitingForBet());
+            return new BotResponse(Phrases.ERROR, Keyboards.waitingForBet());
         }
 
-        if (!player.canBet(bet)) return new BotResponse(Phrases.GetError(), Keyboards.waitingForBet());
+        if (!player.canBet(bet)) return new BotResponse(Phrases.ERROR, Keyboards.waitingForBet());
 
         Game game = player.hall().create(id, player.option(), player.deposit());
         if (game == null) {
             log.error("Игра '{}' не найдена в зале уровня {}", id, player.level());
             player.stopWaiting();
-            return new BotResponse(Phrases.GetError(), Keyboards.waitingForBet());
+            return new BotResponse(Phrases.ERROR, Keyboards.waitingForBet());
         }
 
         final int before = player.level();
@@ -145,8 +145,8 @@ public class GameService {
 
     /** принимает кружок с извинениями. если депозит не ноль - вежливо объясняем, что кружок пока не нужен */
     public BotResponse handleApology(Player player) {
-        if (!player.apologize()) return new BotResponse(Phrases.GetApologyNotNeeded(), keyboard(player));
-        return new BotResponse(Phrases.GetApologyAccepted(), keyboard(player));
+        if (!player.apologize()) return new BotResponse(Phrases.APOLOGY_NOT_NEEDED, keyboard(player));
+        return new BotResponse(Phrases.APOLOGY_ACCEPTED, keyboard(player));
     }
 
     /** сброс: если можно — сбрасываем, если нет - объясняем */
@@ -156,13 +156,13 @@ public class GameService {
             return new BotResponse("Сброс. Депозит: " + player.deposit(), keyboard(player));
         }
 
-        String text = player.broke() ? Phrases.GetApologyRequest() : Phrases.GetResetLocked();
+        String text = player.broke() ? Phrases.APOLOGY_REQUEST : Phrases.RESET_LOCKED;
         return new BotResponse(text, keyboard(player));
     }
 
     /** предлагает игру и ставку */
     private BotResponse offerGame(Player player, String id) {
-        if (player.broke()) return new BotResponse(Phrases.GetDefeat(), keyboard(player));
+        if (player.broke()) return new BotResponse(Phrases.DEFEAT, keyboard(player));
 
         GameType type = GameType.of(id);
         if (type == null) {
@@ -213,7 +213,7 @@ public class GameService {
             answer += "\n\n" + levelUpText(player.level());
             log.info("Игрок {} повысил уровень: {} → {}", player.userId(), before, player.level());
         }
-        if (player.broke()) answer += "\n\n" + Phrases.GetDefeat();
+        if (player.broke()) answer += "\n\n" + Phrases.DEFEAT;
 
         return new BotResponse(answer, keyboard(player));
     }

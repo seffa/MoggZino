@@ -103,7 +103,7 @@ public class Blackjack implements InteractiveGame {
     @Override public int getDelta() { return delta; }
 
     @Override public String id() { return "blackjack"; }
-    @Override public String rules() { return Phrases.GetBlackjack(); }
+    @Override public String rules() { return Phrases.BLACKJACK_RULES; }
 
     /** Формирует текстовое представление стола: свои карты всегда, карты дилера полностью — только после завершения раунда */
     @Override

@@ -23,7 +23,7 @@ public class RussianRoulette implements QuickGame {
     }
 
     @Override public String id() { return "russian_roulette"; }
-    @Override public String rules() { return Phrases.GetRussianRoulette(); }
+    @Override public String rules() { return Phrases.RUSSIAN_ROULETTE_RULES; }
 
     /** стреллк жив? */
     public static boolean isSurvived(int bullets, int firedChamber) {
