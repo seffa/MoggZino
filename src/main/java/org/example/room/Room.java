@@ -53,7 +53,6 @@ public class Room {
         this.ante = ante;
         this.gameId = gameId;
         this.deadline = now + OPEN_TTL;
-        log.info("Комната {} создана: игра {}, ставка {}, хост {}", id, gameId, ante, hostId);
     }
 
     /** короткий код комнаты для инвайта */

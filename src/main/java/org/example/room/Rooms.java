@@ -17,6 +17,8 @@ public class Rooms {
     private final LongSupplier clock;
     private final Random random;
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Rooms.class);
+
     /** хранилище с системными часами и обычным генератором */
     public Rooms() { this(System::currentTimeMillis, new Random()); }
 
@@ -37,6 +39,7 @@ public class Rooms {
             throw new IllegalStateException("ты уже в дуэли");
         }
         rooms.put(room.id(), room);
+        log.info("Комната {} создана: игра {}, ставка {}, хост {}", room.id(), gameId, ante, hostId);
         return room;
     }
 
