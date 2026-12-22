@@ -81,7 +81,7 @@ public class Player {
         option = null;
     }
 
-    /** применяет дельту к депозиту, закрывает ожидание и повышает зал полсе порога */
+    /** применяет дельту к депозиту, закрывает ожидание и повышает зал после порога */
     public synchronized void apply(int delta) {
         deposit = Math.max(0, deposit + delta);
         stopWaiting();

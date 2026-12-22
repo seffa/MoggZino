@@ -37,6 +37,6 @@ public class Bones implements QuickGame {
     /** показ уже выпавших кубиков. */
     @Override public String result() { return text(roll); }
 
-    /** выпавший бросок ток для тестов */
+    /** выпавший бросок только для тестов */
     public Roll roll() { return roll; }
 }

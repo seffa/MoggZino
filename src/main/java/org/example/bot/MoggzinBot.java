@@ -162,7 +162,7 @@ public class MoggzinBot extends TelegramLongPollingBot {
         }
     }
 
-    /** доствляет кружок админу: сначала пересылка */
+    /** доставляет кружок админу: сначала пересылка */
     private void deliver(Message msg, Player player) {
         if (adminId == 0) return;
 
