@@ -19,12 +19,13 @@ public class Upgrader implements QuickGame {
     private double multiplier;
     private boolean played = false;
 
+    /** создаёт игру со случайным броском */
     public Upgrader(Random random, int currentBalance, int target) {
-        this(random, currentBalance, target, random.nextInt(ROLL_RANGE));
+        this(currentBalance, target, random.nextInt(ROLL_RANGE));
     }
 
-    /**  шанс успеха - отношение баланса к цели */
-    public Upgrader(Random random, int currentBalance, int target, int forcedRoll) {
+    /** конструктор для тестов: бросок задан явно, случайности нет */
+    public Upgrader(int currentBalance, int target, int forcedRoll) {
         this.currentBalance = currentBalance;
         this.target = target;
         this.roll = forcedRoll;

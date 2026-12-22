@@ -23,8 +23,7 @@ public class Blackjack implements InteractiveGame {
         this.deck = new Deck(random);
     }
 
-    /** Конструктор для тестов: позволяет задать готовую последовательность карт */
-    public Blackjack(Random random, List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deckCards) {
+    public Blackjack(List<Integer> playerHand, List<Integer> dealerHand, List<Integer> deckCards) {
         this.deck = new Deck(deckCards);
         this.playerHand.addAll(playerHand);
         this.dealerHand.addAll(dealerHand);

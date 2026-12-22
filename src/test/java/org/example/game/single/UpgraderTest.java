@@ -21,7 +21,7 @@ class UpgraderTest {
     @Test
     void winReturnsTargetDifference() {
         // Баланс 1000, цель 2000. Форсируем выигрышный ролл (0).
-        Upgrader game = new Upgrader(new Random(1), 1000, 2000, 0);
+        Upgrader game = new Upgrader(1000, 2000, 0);
         int payout = game.play(100);
 
         // Выигрыш должен вернуть дельту: 2000 - 1000 = 1000
@@ -30,7 +30,7 @@ class UpgraderTest {
 
     @Test
     void loseReturnsNegativeBet() {
-        Upgrader game = new Upgrader(new Random(1), 1000, 2000, 9999);
+        Upgrader game = new Upgrader(1000, 2000, 9999);
         int payout = game.play(100);
 
         assertEquals(-100, payout);
@@ -63,7 +63,7 @@ class UpgraderTest {
 
     @Test
     void textShowsDetails() {
-        Upgrader game = new Upgrader(new Random(1), 1000, 2000, 0);
+        Upgrader game = new Upgrader(1000, 2000, 0);
         game.play(100);
 
         String result = game.result();

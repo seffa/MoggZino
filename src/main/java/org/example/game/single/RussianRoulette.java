@@ -12,15 +12,16 @@ public class RussianRoulette implements QuickGame {
     private boolean win;
     private boolean played = false;
 
+    // RussianRoulette
     public RussianRoulette(Random random) {
-        this.bullets = random.nextInt(5) + 1;
-        this.firedChamber = random.nextInt(6);
+        this(random.nextInt(5) + 1, random.nextInt(6));
     }
 
-    public RussianRoulette(Random random, int bullets, int firedChamber) {
+    public RussianRoulette(int bullets, int firedChamber) {
         this.bullets = bullets;
         this.firedChamber = firedChamber;
     }
+
 
     @Override public String id() { return "russian_roulette"; }
     @Override public String rules() { return Phrases.GetRussianRoulette(); }

@@ -19,7 +19,7 @@ class GameServiceTest {
     private Player player() { return new Player(1L, new GameFactory(new Random(7))); }
 
     private Blackjack rigged() {
-        Blackjack game = new Blackjack(new Random(1), new ArrayList<>(), new ArrayList<>(),
+        Blackjack game = new Blackjack(new ArrayList<>(), new ArrayList<>(),
                 List.of(10, 10, 8, 7, 2, 9));
         game.start(10);
         return game;

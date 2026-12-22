@@ -9,7 +9,7 @@ import java.util.List;
 
 public class BotKeyboards {
 
-    /** преврaщает наши кнопки в тележные, тут как раз лоигка встречается с телеграммом*/
+    /** превращает наши кнопки в тележные, тут как раз лоигка встречается с телеграммом*/
     public static InlineKeyboardMarkup markup(List<List<Button>> rows) {
         if (rows == null) return null;
 

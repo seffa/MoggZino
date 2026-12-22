@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BlackjackTest {
     private Blackjack gameWithDeck(Integer... cards) {
         List<Integer> deck = new ArrayList<>(Arrays.asList(cards));
-        return new Blackjack(new Random(1), new ArrayList<>(), new ArrayList<>(), deck);
+        return new Blackjack(new ArrayList<>(), new ArrayList<>(), deck);
     }
 
 
