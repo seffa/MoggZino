@@ -1,6 +1,7 @@
 package org.example.game.multi;
 
 import org.example.game.common.Color;
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 import org.example.game.single.Roulette;
 
@@ -35,25 +36,28 @@ public class MultiplayerRoulette implements MultiplayerGame {
         this.finished = false;
     }
 
-    /** цветы, которые этот игрок ещё может взять */
+    /** цвета, которые этот игрок ещё может взять */
     @Override
-    public List<String> actionsFor(long playerId) {
+    public List<GameAction> actionsFor(long playerId) {
         if (finished) return List.of();
         if (playerId != player1Id && playerId != player2Id) return List.of();
 
-        List<String> actions = new ArrayList<>();
+        List<GameAction> actions = new ArrayList<>();
 
-        // Первый игрок может выбрать любой цвет
         if (color1 == null && playerId == player1Id) {
-            actions.add("color:красное");
-            actions.add("color:черное");
-            actions.add("color:зеро");
-        }
-        // Второй игрок не может выбрать то же, что и первый
-        else if (color2 == null && playerId == player2Id && color1 != null) {
-            if (!color1.equals(Color.RED)) actions.add("color:красное");
-            if (!color1.equals(Color.BLACK)) actions.add("color:черное");
-            if (!color1.equals(Color.ZERO)) actions.add("color:зеро");
+            actions.add(new GameAction("color:красное", "🔴 Красное"));
+            actions.add(new GameAction("color:черное", "⚫ Чёрное"));
+            actions.add(new GameAction("color:зеро", "🟢 Зеро"));
+        } else if (color2 == null && playerId == player2Id && color1 != null) {
+            if (!color1.equals(Color.RED)) {
+                actions.add(new GameAction("color:красное", "🔴 Красное"));
+            }
+            if (!color1.equals(Color.BLACK)) {
+                actions.add(new GameAction("color:черное", "⚫ Чёрное"));
+            }
+            if (!color1.equals(Color.ZERO)) {
+                actions.add(new GameAction("color:зеро", "🟢 Зеро"));
+            }
         }
 
         return actions;

@@ -2,6 +2,7 @@ package org.example.game.multi;
 
 import org.example.game.common.BlackjackUtils;
 import org.example.game.common.Deck;
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 
 import java.util.*;
@@ -50,9 +51,13 @@ public class MultiplayerBlackjack implements MultiplayerGame {
 
     /** Возвращает доступные действия для текущего игрока: hit или stand */
     @Override
-    public List<String> actionsFor(long playerId) {
+    public List<GameAction> actionsFor(long playerId) {
         if (finished || playerId != getCurrentPlayerId()) return List.of();
-        return List.of("hit", "stand");
+
+        return List.of(
+                new GameAction("hit", "Взять карту"),
+                new GameAction("stand", "Хватит")
+        );
     }
 
     @Override

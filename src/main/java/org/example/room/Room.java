@@ -1,5 +1,6 @@
 package org.example.room;
 
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -198,7 +199,7 @@ public class Room {
     }
 
     /** кнопки для игрока: только в идущей партии и только участнику */
-    public synchronized List<String> actionsFor(long userId) {
+    public synchronized List<GameAction> actionsFor(long userId) {
         if (phase != Phase.PLAYING || !has(userId)) return List.of();
         return game.actionsFor(userId);
     }

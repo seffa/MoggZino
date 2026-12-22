@@ -1,5 +1,6 @@
 package org.example.game.multi;
 
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 
 import java.util.HashMap;
@@ -49,9 +50,13 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     /** выбор тому, чей сейчас ход */
     @Override
-    public List<String> actionsFor(long playerId) {
+    public List<GameAction> actionsFor(long playerId) {
         if (finished || playerId != getCurrentPlayerId()) return List.of();
-        return List.of("pull", "fold");
+
+        return List.of(
+                new GameAction("pull", "Стрелять"),
+                new GameAction("fold", "Сдаться")
+        );
     }
 
     /** выстрел: попал - луз, иначе ход переходит; сдаться - поражение */

@@ -1,6 +1,7 @@
 package org.example.dialog;
 
 import org.example.Phrases;
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 import org.example.player.Player;
 import org.example.player.Players;
@@ -225,7 +226,7 @@ public class DuelService {
     private List<BotReply> broadcast(Room room) {
         List<BotReply> replies = new ArrayList<>();
         for (long userId : room.playerIds()) {
-            List<String> actions = room.actionsFor(userId);
+            List<GameAction> actions = room.actionsFor(userId);
 
             StringBuilder text = new StringBuilder();
             text.append(actions.isEmpty() ? "⏳ Ход соперника\n" : "🎯 Твой ход\n");

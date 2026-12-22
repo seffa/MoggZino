@@ -12,7 +12,7 @@ public interface MultiplayerGame {
     void start(List<Long> playerIds, Map<Long, Integer> bets);
 
     /** действия челикса прямо сейчас */
-    List<String> actionsFor(long playerId);
+    List<GameAction> actionsFor(long playerId);
 
     /** Применяет действие, false если не его действо */
     boolean makeMove(long playerId, String action);

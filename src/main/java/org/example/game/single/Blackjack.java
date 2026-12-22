@@ -2,6 +2,7 @@ package org.example.game.single;
 
 import org.example.game.common.BlackjackUtils;
 import org.example.game.common.Deck;
+import org.example.game.core.GameAction;
 import org.example.game.core.InteractiveGame;
 
 import java.util.ArrayList;
@@ -128,7 +129,10 @@ public class Blackjack implements InteractiveGame {
     }
 
     @Override
-    public List<String> actions() {
-        return List.of("bj_hit", "bj_stand");
+    public List<GameAction> actions() {
+        return List.of(
+                new GameAction("bj_hit", "Взять карту"),
+                new GameAction("bj_stand", "Хватит")
+        );
     }
 }
