@@ -200,16 +200,23 @@ class DuelServiceTest {
     }
 
     @Test
-    void pickShowsDuelRules() {
-        String text = duels.handleCallback(host(), "duel_pick_mp_roulette").get(0).text();
-        assertTrue(text.contains("РУЛЕТКА"));
-        assertTrue(text.contains("Введи ставку"));
-    }
-
-    @Test
     void unknownCallbackDoesNotBreakRoom() {
         playing();
         duels.handleCallback(host(), "duel_чушь");
         assertTrue(duels.busy(1L));
+    }
+
+    @Test
+    void pickShowsDuelRulesWithConfiguredRake() {
+        for (String gameId : List.of(
+                "mp_roulette",
+                "mp_russian_roulette",
+                "mp_blackjack"
+        )) {
+            String text = duels.handleCallback(host(), "duel_pick_" + gameId).get(0).text();
+
+            assertTrue(text.contains(Room.RAKE_PERCENT + "%"), gameId);
+            assertFalse(text.contains("{rakePercent}"), gameId);
+        }
     }
 }

@@ -91,7 +91,9 @@ public class DuelService {
             String gameId = data.substring(10);
             pending.put(id, gameId);
             DuelType type = DuelType.of(gameId);
-            String rules = type == null ? "" : type.rules() + "\n\n";
+            String rules = type == null ? "" : type.rules()
+                    .replace("{rakePercent}", String.valueOf(Room.RAKE_PERCENT))
+                    + "\n\n";
             return List.of(new BotReply(id, rules + "Введи ставку от " + Room.MIN_ANTE
                     + " до " + player.deposit() + ":"));
         }

@@ -3,10 +3,12 @@ package org.example.dialog;
 import org.example.Phrases;
 import org.example.game.core.*;
 import org.example.player.Player;
+import org.example.room.Room;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.example.hall.Levels;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class GameService {
 
@@ -21,7 +23,15 @@ public class GameService {
                     .append(threshold == 0 ? "старт" : "вход от " + threshold + " фишек")
                     .append(". Игры: ").append(gamesText(number)).append(".\n");
         }
-        return Phrases.HELP.replace("{halls}", halls.toString().trim());
+
+        return Phrases.HELP
+                .replace("{halls}", halls.toString().trim())
+                .replace("{duelMinAnte}", String.valueOf(Room.MIN_ANTE))
+                .replace("{duelTurnSeconds}", String.valueOf(
+                        TimeUnit.MILLISECONDS.toSeconds(Room.TURN_TTL)))
+                .replace("{rakePercent}", String.valueOf(Room.RAKE_PERCENT))
+                .replace("{duelOpenHours}", String.valueOf(
+                        TimeUnit.MILLISECONDS.toHours(Room.OPEN_TTL)));
     }
 
     /** подписи игр зала через запятую */
@@ -208,7 +218,9 @@ public class GameService {
 
     /** текст перехода в зал: игры подставляем из метаданных */
     private String levelUpText(int level) {
-        return Phrases.getLevelUpMessage(level).replace("{games}", gamesText(level));
+        return Phrases.getLevelUpMessage(level)
+                .replace("{threshold}", String.valueOf(Levels.threshold(level)))
+                .replace("{games}", gamesText(level));
     }
 
     /** единая пост-обработка раунда: дельта + депозит + лвл-ап + дефит */
