@@ -59,4 +59,15 @@ class RussianRouletteTest {
         assertTrue(lose.result().contains("Выстрел"));
         assertTrue(lose.result().contains("-100"));
     }
+
+    @Test
+    void resultBeforePlayThrowsException() {
+        RussianRoulette game =
+                new RussianRoulette(new Random(1), 2, 3);
+
+        assertThrows(
+                IllegalStateException.class,
+                game::result
+        );
+    }
 }

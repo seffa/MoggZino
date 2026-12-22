@@ -5,12 +5,6 @@ import java.util.Map;
 
 public interface MultiplayerGame {
 
-    /** идентификатор партии для передачи кнопок */
-    String id();
-
-    /** текст правил */
-    String rules();
-
     /** текст действия для журнала стола, без «Ты/Соперник» */
     String eventText(String action);
 
@@ -18,7 +12,7 @@ public interface MultiplayerGame {
     void start(List<Long> playerIds, Map<Long, Integer> bets);
 
     /** действия челикса прямо сейчас */
-    List<String> actionsFor(long playerId);
+    List<GameAction> actionsFor(long playerId);
 
     /** Применяет действие, false если не его действо */
     boolean makeMove(long playerId, String action);

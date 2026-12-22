@@ -47,4 +47,24 @@ class BonesTest {
 
     @Test
     void textShowsSum() { assertEquals("🎲 3 + 4 = 7", Bones.text(new Roll(3, 4))); }
+
+    @Test
+    void resultBeforePlayThrowsException() {
+        Bones game = new Bones(new Random(1));
+
+        assertThrows(
+                IllegalStateException.class,
+                game::result
+        );
+    }
+
+    @Test
+    void resultAfterPlayIsAvailable() {
+        Bones game = new Bones(new Random(1));
+
+        game.play(10);
+
+        assertNotNull(game.result());
+        assertFalse(game.result().isBlank());
+    }
 }

@@ -1,5 +1,6 @@
 package org.example.game.multi;
 
+import org.example.game.core.DuelType;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
@@ -105,6 +106,6 @@ class MultiplayerBlackjackTest {
     @Test
     void testId() {
         MultiplayerBlackjack game = new MultiplayerBlackjack();
-        assertEquals("mp_blackjack", game.id());
+        assertEquals("mp_blackjack", DuelType.BLACKJACK.id());
     }
 }

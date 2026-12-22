@@ -1,8 +1,8 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
 import org.example.game.common.Deck;
+import org.example.game.core.GameAction;
 import org.example.game.core.InteractiveGame;
 
 import java.util.ArrayList;
@@ -101,9 +101,6 @@ public class Blackjack implements InteractiveGame {
     /** @return изменение депозита: блэкджек 3:2, победа/поражение ±ставка, ничья 0 */
     @Override public int getDelta() { return delta; }
 
-    @Override public String id() { return "blackjack"; }
-    @Override public String rules() { return Phrases.GetBlackjack(); }
-
     /** Формирует текстовое представление стола: свои карты всегда, карты дилера полностью — только после завершения раунда */
     @Override
     public String state() {
@@ -131,7 +128,10 @@ public class Blackjack implements InteractiveGame {
     }
 
     @Override
-    public List<String> actions() {
-        return List.of("bj_hit", "bj_stand");
+    public List<GameAction> actions() {
+        return List.of(
+                new GameAction("bj_hit", "Взять карту"),
+                new GameAction("bj_stand", "Хватит")
+        );
     }
 }

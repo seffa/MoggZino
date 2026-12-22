@@ -7,7 +7,7 @@ public interface InteractiveGame extends Game {
     void start(int bet);
 
     /** список действий, доступных игроку сейчас */
-    List<String> actions();
+    List<GameAction> actions();
 
     /** true, когда раунд закрыт и результат можно забирать */
     boolean isFinished();

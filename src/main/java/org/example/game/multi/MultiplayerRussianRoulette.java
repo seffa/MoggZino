@@ -1,6 +1,6 @@
 package org.example.game.multi;
 
-import org.example.Phrases;
+import org.example.game.core.GameAction;
 import org.example.game.core.MultiplayerGame;
 
 import java.util.HashMap;
@@ -33,10 +33,6 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
         this.fixedBullet = bullet;
     }
 
-    @Override public String id() { return "mp_russian_roulette"; }
-
-    @Override public String rules() { return Phrases.GetRussianRoulette(); }
-
     /** кладет пулю в рандом патронник 1..6 и передаёт ход первому игроку */
     @Override
     public void start(List<Long> playerIds, Map<Long, Integer> bets) {
@@ -54,9 +50,13 @@ public class MultiplayerRussianRoulette implements MultiplayerGame {
 
     /** выбор тому, чей сейчас ход */
     @Override
-    public List<String> actionsFor(long playerId) {
+    public List<GameAction> actionsFor(long playerId) {
         if (finished || playerId != getCurrentPlayerId()) return List.of();
-        return List.of("pull", "fold");
+
+        return List.of(
+                new GameAction("pull", "Стрелять"),
+                new GameAction("fold", "Сдаться")
+        );
     }
 
     /** выстрел: попал - луз, иначе ход переходит; сдаться - поражение */

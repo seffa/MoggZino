@@ -66,4 +66,24 @@ class RouletteTest {
         assertEquals(Color.ZERO, Color.fromText("Зеро"));
         assertNull(Color.fromText("фиолетовое"));
     }
+
+    @Test
+    void resultBeforePlayThrowsException() {
+        Roulette game = new Roulette(new Random(1), Color.RED);
+
+        assertThrows(
+                IllegalStateException.class,
+                game::result
+        );
+    }
+
+    @Test
+    void resultAfterPlayIsAvailable() {
+        Roulette game = new Roulette(new Random(1), Color.RED);
+
+        game.play(10);
+
+        assertNotNull(game.result());
+        assertFalse(game.result().isBlank());
+    }
 }

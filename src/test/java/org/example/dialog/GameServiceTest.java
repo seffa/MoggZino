@@ -44,9 +44,9 @@ class GameServiceTest {
     @Test
     void apologyAcceptedOnlyWhenBroke() {
         Player player = player();
-        assertEquals(Phrases.GetApologyNotNeeded(), service.handleApology(player).text());
+        assertEquals(Phrases.APOLOGY_NOT_NEEDED, service.handleApology(player).text());
         player.apply(-100);
-        assertEquals(Phrases.GetApologyAccepted(), service.handleApology(player).text());
+        assertEquals(Phrases.APOLOGY_ACCEPTED, service.handleApology(player).text());
         assertTrue(player.canReset());
     }
 
@@ -84,7 +84,7 @@ class GameServiceTest {
     void nonNumericBetKeepsWaiting() {
         Player player = player();
         service.handleCallback(player, "menu_slots");
-        assertEquals(Phrases.GetError(), service.handleText(player, "десять").text());
+        assertEquals(Phrases.ERROR, service.handleText(player, "десять").text());
         assertEquals("slots", player.waiting());
     }
 
@@ -92,7 +92,7 @@ class GameServiceTest {
     void betAboveDepositRejected() {
         Player player = player();
         service.handleCallback(player, "menu_bones");
-        assertEquals(Phrases.GetError(), service.handleText(player, "101").text());
+        assertEquals(Phrases.ERROR, service.handleText(player, "101").text());
         assertEquals(100, player.deposit());
     }
 
@@ -121,7 +121,7 @@ class GameServiceTest {
     @Test
     void resetLockedWhileHasChips() {
         Player player = player();
-        assertEquals(Phrases.GetResetLocked(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(Phrases.RESET_LOCKED, service.handleCallback(player, "menu_reset").text());
         assertEquals(100, player.deposit());
     }
 
@@ -129,7 +129,7 @@ class GameServiceTest {
     void resetRequiresApology() {
         Player player = player();
         player.apply(-100);
-        assertEquals(Phrases.GetApologyRequest(), service.handleCallback(player, "menu_reset").text());
+        assertEquals(Phrases.APOLOGY_REQUEST, service.handleCallback(player, "menu_reset").text());
         assertEquals(0, player.deposit());
     }
 
@@ -147,7 +147,7 @@ class GameServiceTest {
     void brokePlayerCannotStartGame() {
         Player player = player();
         player.apply(-100);
-        assertEquals(Phrases.GetDefeat(), service.handleCallback(player, "menu_bones").text());
+        assertEquals(Phrases.DEFEAT, service.handleCallback(player, "menu_bones").text());
         assertNull(player.waiting());
     }
 
@@ -166,14 +166,6 @@ class GameServiceTest {
         assertTrue(service.handleCallback(player, "opt_красное").text().contains("Введи ставку"));
         assertEquals("красное", player.option());
         assertTrue(service.handleText(player, "100").text().contains("твой депозит"));
-    }
-
-    @Test
-    void upgraderWithoutTargetReturnsError() {
-        Player player = player();
-        player.apply(4900);
-        service.handleCallback(player, "menu_upgrader");
-        assertEquals(Phrases.GetError(), service.handleText(player, "10").text());
     }
 
     @Test
@@ -208,5 +200,27 @@ class GameServiceTest {
         game.stand();
         player.setActiveGame(game);
         assertTrue(service.handleCallback(player, "bj_hit").text().contains("окончена"));
+    }
+
+    @Test
+    void upgraderWithoutTargetAsksForTargetAgain() {
+        Player player = player();
+        player.apply(4900);
+
+        service.handleCallback(player, "menu_upgrader");
+
+        BotResponse response = service.handleText(player, "10");
+
+        assertEquals("На что ставишь?", response.text());
+        assertEquals("upgrader", player.waiting());
+        assertNull(player.option());
+
+        assertEquals(
+                List.of("opt_Цель x2", "opt_Цель x5", "opt_Цель x10"),
+                response.keyboard().get(0).stream().map(Button::data).toList()
+        );
+
+        assertEquals(5000, player.deposit());
+        assertNull(player.getActiveGame());
     }
 }

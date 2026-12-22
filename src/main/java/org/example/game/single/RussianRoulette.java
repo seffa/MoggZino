@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.core.QuickGame;
 
 import java.util.Random;
@@ -12,7 +11,6 @@ public class RussianRoulette implements QuickGame {
     private boolean win;
     private boolean played = false;
 
-    // RussianRoulette
     public RussianRoulette(Random random) {
         this(random.nextInt(5) + 1, random.nextInt(6));
     }
@@ -26,7 +24,8 @@ public class RussianRoulette implements QuickGame {
     @Override public String id() { return "russian_roulette"; }
     @Override public String rules() { return Phrases.GetRussianRoulette(); }
 
-    /** стреллк жив? */
+
+    /** стрелок жив? */
     public static boolean isSurvived(int bullets, int firedChamber) {
         return firedChamber >= bullets;
     }
@@ -64,7 +63,7 @@ public class RussianRoulette implements QuickGame {
     @Override
     public String result() {
         if (!played) {
-            return "Игра ещё не начата";
+            throw new IllegalStateException("Игра ещё не начата");
         }
         return resultText(bullets, win, bet);
     }

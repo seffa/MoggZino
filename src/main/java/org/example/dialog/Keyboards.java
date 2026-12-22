@@ -1,10 +1,10 @@
 package org.example.dialog;
 
+import org.example.game.core.GameAction;
 import org.example.hall.Level;
 import org.example.room.Room;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.example.game.core.GameType;
 import org.example.game.core.DuelType;
 
@@ -53,11 +53,12 @@ public class Keyboards {
     }
 
     /** кнопки хода интерактивной игры*/
-    public static List<List<Button>> interactive(List<String> actions) {
+    public static List<List<Button>> interactive(List<GameAction> actions) {
         if (actions == null || actions.isEmpty()) return List.of();
+
         List<Button> row = new ArrayList<>();
-        for (String action : actions) {
-            row.add(new Button(ACTION_TITLES.getOrDefault(action, action), action));
+        for (GameAction action : actions) {
+            row.add(new Button(action.title(), action.data()));
         }
         return List.of(row);
     }
@@ -69,17 +70,6 @@ public class Keyboards {
                 List.of(new Button("❌ Отмена", "cancel_bet"))
         );
     }
-
-    private static final Map<String, String> ACTION_TITLES = Map.of(
-            "pull", "Тянуть",
-            "hit", "Ещё карту",
-            "stand", "Хватит",
-            "fold", "Сдаться",
-            "color:красное", "🔴 Красное",
-            "color:черное", "⚫ Чёрное",
-            "color:зеро", "🟢 Зеро",
-            "bj_hit", "Взять карту",
-            "bj_stand", "Хватит");
 
     /** главное меню: соло или дуэли. выбираем режим сразу при /start */
     public static List<List<Button>> startMenu() {
@@ -108,12 +98,14 @@ public class Keyboards {
     }
 
     /** кнопки хода в дуэли из того, что игра разрешила */
-    public static List<List<Button>> duel(List<String> actions) {
+    public static List<List<Button>> duel(List<GameAction> actions) {
         List<List<Button>> rows = new ArrayList<>();
         List<Button> row = new ArrayList<>();
-        for (String action : actions) {
-            row.add(new Button(ACTION_TITLES.getOrDefault(action, action), "duel_act_" + action));
+
+        for (GameAction action : actions) {
+            row.add(new Button(action.title(), "duel_act_" + action.data()));
         }
+
         if (!row.isEmpty()) rows.add(row);
         rows.add(List.of(new Button("Выйти из дуэли", "duel_leave")));
         return rows;
