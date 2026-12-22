@@ -11,25 +11,25 @@ import java.util.function.Supplier;
 /** единый источник правды про одиночные игры: id, подпись, правила, опции и создание */
 public enum GameType {
 
-    BONES("bones", "🎲 Кости", List.of(), () -> new Phrases().GetRulesBones(),
+    BONES("bones", "🎲 Кости", List.of(), () -> Phrases.GetRulesBones(),
             (random, option, balance) -> new Bones(random)),
 
-    SLOTS("slots", "🎰 Слоты", List.of(), () -> new Phrases().GetSlots(),
+    SLOTS("slots", "🎰 Слоты", List.of(), () -> Phrases.GetSlots(),
             (random, option, balance) -> new Slots(random)),
 
     ROULETTE("roulette", "🎡 Рулетка", List.of("красное", "черное", "зеро"),
-            () -> new Phrases().GetRoulette(),
+            () -> Phrases.GetRoulette(),
             (random, option, balance) -> {
                 Color color = Color.fromText(option);
                 return color == null ? null : new Roulette(random, color);
             }),
 
     RUSSIAN_ROULETTE("russian_roulette", "🔫 Русская рулетка", List.of(),
-            () -> new Phrases().GetRussianRoulette(),
+            () -> Phrases.GetRussianRoulette(),
             (random, option, balance) -> new RussianRoulette(random)),
 
     UPGRADER("upgrader", "⬆️ Апгрейдер", List.of("Цель x2", "Цель x5", "Цель x10"),
-            () -> new Phrases().GetUpgrader(),
+            () -> Phrases.GetUpgrader(),
             (random, option, balance) -> {
                 if (option == null) return null;
                 int target = switch (option) {
@@ -40,7 +40,7 @@ public enum GameType {
                 return new Upgrader(random, balance, target);
             }),
 
-    BLACKJACK("blackjack", "🃏 Блэкджек", List.of(), () -> new Phrases().GetBlackjack(),
+    BLACKJACK("blackjack", "🃏 Блэкджек", List.of(), () -> Phrases.GetBlackjack(),
             (random, option, balance) -> new Blackjack(random));
 
     /** создание игры с учётом опции и баланса */

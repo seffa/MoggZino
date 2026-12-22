@@ -19,4 +19,7 @@ public interface InteractiveGame extends Game {
     /** персональный стол: свои карты всегда, карты дилера только после конца */
     String state();
     boolean processAction(String data);
+
+    @Override
+    default void accept(GameVisitor visitor) { visitor.visitInteractive(this); }
 }

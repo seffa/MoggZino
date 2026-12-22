@@ -7,6 +7,7 @@ import org.example.game.multi.MultiplayerRussianRoulette;
 
 import java.util.Random;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /** единый источник правды про дуэльные игры */
 public enum DuelType {
@@ -15,14 +16,12 @@ public enum DuelType {
     RUSSIAN("mp_russian_roulette", "🔫 Револьвер", Phrases::GetRussianRoulette, MultiplayerRussianRoulette::new),
     BLACKJACK("mp_blackjack", "🃏 Блэкджек", Phrases::GetBlackjack, MultiplayerBlackjack::new);
 
-    private static final Phrases PHRASES = new Phrases();
-
     private final String id;
     private final String title;
-    private final Function<Phrases, String> rules;
+    private final Supplier<String> rules;
     private final Function<Random, MultiplayerGame> creator;
 
-    DuelType(String id, String title, Function<Phrases, String> rules,
+    DuelType(String id, String title, Supplier<String> rules,
              Function<Random, MultiplayerGame> creator) {
         this.id = id;
         this.title = title;
@@ -34,7 +33,7 @@ public enum DuelType {
     public String title() { return title; }
 
     /** правила без создания игры и без нового Phrases на каждый вызов */
-    public String rules() { return rules.apply(PHRASES); }
+    public String rules() { return rules.get(); }
 
     public MultiplayerGame create(Random random) { return creator.apply(random); }
 
