@@ -5,12 +5,34 @@ import org.example.game.core.*;
 import org.example.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.example.hall.Levels;
 import java.util.List;
 
 public class GameService {
 
     private static final Logger log = LoggerFactory.getLogger(GameService.class);
+
+    /** справка: залы собираются из Levels, чтобы текст не расходился с кодом */
+    private String helpText() {
+        StringBuilder halls = new StringBuilder();
+        for (int number : Levels.numbers()) {
+            int threshold = Levels.threshold(number);
+            halls.append("Зал ").append(number).append(" — ")
+                    .append(threshold == 0 ? "старт" : "вход от " + threshold + " фишек")
+                    .append(". Игры: ").append(gamesText(number)).append(".\n");
+        }
+        return Phrases.GetHelp().replace("{halls}", halls.toString().trim());
+    }
+
+    /** подписи игр зала через запятую */
+    private String gamesText(int number) {
+        StringBuilder line = new StringBuilder();
+        for (GameType type : Levels.games(number)) {
+            if (line.length() > 0) line.append(", ");
+            line.append(type.title());
+        }
+        return line.toString();
+    }
 
     /** рaзбирaет нaжатие кнопки в соло */
     public BotResponse handleCallback(Player player, String data) {
@@ -56,7 +78,7 @@ public class GameService {
 
         return switch (id) {
             case "status" -> new BotResponse("Твой депозит: " + player.deposit() + "\nТекущий зал: " + player.level(), keyboard(player));
-            case "help" -> new BotResponse(Phrases.GetHelp(), keyboard(player));
+            case "help" -> new BotResponse(helpText(), keyboard(player));
             case "reset" -> resetPlayer(player);
             default -> new BotResponse("Эта игра недоступна в твоем текущем зале. Нажми /start, чтобы обновить меню.");
         };
@@ -180,8 +202,9 @@ public class GameService {
     }
 
     /** текст: ты перешёл в зал N */
+    /** текст перехода в зал: игры подставляем из метаданных */
     private String levelUpText(int level) {
-        return Phrases.getLevelUpMessage(level);
+        return Phrases.getLevelUpMessage(level).replace("{games}", gamesText(level));
     }
 
     /** единая пост-обработка раунда: дельта + депозит + лвл-ап + дефит */

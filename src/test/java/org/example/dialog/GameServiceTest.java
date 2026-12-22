@@ -192,6 +192,15 @@ class GameServiceTest {
     }
 
     @Test
+    void helpListsHallsFromMetadata() {
+        String text = service.handleCallback(player(), "menu_help").text();
+        assertTrue(text.contains("Зал 3"));
+        assertTrue(text.contains("Апгрейдер"));
+        assertFalse(text.contains("{halls}"));
+        assertTrue(text.contains("ДУЭЛИ"));
+    }
+
+    @Test
     void blackjackActionAfterFinishSaysGameOver() {
         Player player = player();
         Blackjack game = rigged();
