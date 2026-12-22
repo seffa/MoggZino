@@ -169,14 +169,6 @@ class GameServiceTest {
     }
 
     @Test
-    void upgraderWithoutTargetReturnsError() {
-        Player player = player();
-        player.apply(4900);
-        service.handleCallback(player, "menu_upgrader");
-        assertEquals(Phrases.ERROR, service.handleText(player, "10").text());
-    }
-
-    @Test
     void blackjackStandFinishesAndPays() {
         Player player = player();
         player.setActiveGame(rigged());
@@ -208,5 +200,27 @@ class GameServiceTest {
         game.stand();
         player.setActiveGame(game);
         assertTrue(service.handleCallback(player, "bj_hit").text().contains("окончена"));
+    }
+
+    @Test
+    void upgraderWithoutTargetAsksForTargetAgain() {
+        Player player = player();
+        player.apply(4900);
+
+        service.handleCallback(player, "menu_upgrader");
+
+        BotResponse response = service.handleText(player, "10");
+
+        assertEquals("На что ставишь?", response.text());
+        assertEquals("upgrader", player.waiting());
+        assertNull(player.option());
+
+        assertEquals(
+                List.of("opt_Цель x2", "opt_Цель x5", "opt_Цель x10"),
+                response.keyboard().get(0).stream().map(Button::data).toList()
+        );
+
+        assertEquals(5000, player.deposit());
+        assertNull(player.getActiveGame());
     }
 }

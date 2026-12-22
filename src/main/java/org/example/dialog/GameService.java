@@ -106,6 +106,13 @@ public class GameService {
             return new BotResponse(Phrases.DEFEAT, keyboard(player));
         }
 
+        List<String> options = player.hall().options(id);
+        String option = player.option();
+
+        if (!options.isEmpty() && (option == null || !options.contains(option))) {
+            return new BotResponse("На что ставишь?", Keyboards.options(options));
+        }
+
         int bet;
         try {
             bet = Integer.parseInt(text);
@@ -118,9 +125,10 @@ public class GameService {
 
         Game game = player.hall().create(id, player.option(), player.deposit());
         if (game == null) {
-            log.error("Игра '{}' не найдена в зале уровня {}", id, player.level());
+            log.error("Не удалось создать игру '{}' в зале уровня {} с опцией '{}'",
+                    id, player.level(), player.option());
             player.stopWaiting();
-            return new BotResponse(Phrases.ERROR, Keyboards.waitingForBet());
+            return new BotResponse(Phrases.ERROR, keyboard(player));
         }
 
         final int before = player.level();
