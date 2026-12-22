@@ -1,5 +1,6 @@
 package org.example.game.multi;
 
+import org.example.game.core.DuelType;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
@@ -104,6 +105,6 @@ class MultiplayerRussianRouletteTest {
     @Test
     void testId() {
         MultiplayerRussianRoulette game = new MultiplayerRussianRoulette();
-        assertEquals("mp_russian_roulette", game.id());
+        assertEquals("mp_russian_roulette", DuelType.RUSSIAN.id());
     }
 }

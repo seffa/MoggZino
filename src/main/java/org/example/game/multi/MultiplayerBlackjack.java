@@ -1,6 +1,5 @@
 package org.example.game.multi;
 
-import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
 import org.example.game.common.Deck;
 import org.example.game.core.MultiplayerGame;
@@ -22,9 +21,6 @@ public class MultiplayerBlackjack implements MultiplayerGame {
     public MultiplayerBlackjack(Random random) {
         this.random = random;
     }
-
-    @Override public String id() { return "mp_blackjack"; }
-    @Override public String rules() { return Phrases.BLACKJACK_RULES; }
 
     /** Перемешивает колоду и раздаёт по две карты обоим игрокам и дилеру */
     @Override

@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.common.Roll;
 import org.example.game.core.QuickGame;
 
@@ -13,10 +12,6 @@ public class Bones implements QuickGame {
     public Bones(Random random) {
         roll = new Roll(random.nextInt(6) + 1, random.nextInt(6) + 1);
     }
-
-    @Override public String id() { return "bones"; }
-    @Override public String rules() { return Phrases.BONES_RULES; }
-
 
     /** подсчет: 7/11 — плюс утроенная ставка, 2/12 — минус ставка, либо ноль*/
     public static int payout(Roll roll, int bet) {

@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.core.QuickGame;
 
 import java.util.Locale;
@@ -29,11 +28,6 @@ public class Upgrader implements QuickGame {
         this.target = target;
         this.roll = forcedRoll;
     }
-
-    @Override public String id() { return "upgrader"; }
-    @Override public String rules() { return Phrases.UPGRADER_RULES; }
-
-
 
     public static double calculateMultiplier(int currentBalance, int target, int bet) {
         return 1.0 + (double) (target - currentBalance) / bet;

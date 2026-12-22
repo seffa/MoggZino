@@ -20,9 +20,6 @@ class StubDuelGame implements MultiplayerGame {
         this.instant = instant;
     }
 
-    @Override public String id() { return "stub"; }
-    @Override public String rules() { return "правила стаба"; }
-
     @Override public String eventText(String action) { return "сделал ход"; }
 
     @Override

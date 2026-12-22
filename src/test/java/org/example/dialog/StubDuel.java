@@ -12,8 +12,6 @@ class StubDuel implements MultiplayerGame {
 
     StubDuel(Map<Long, Integer> deltas) { this.deltas = deltas; }
 
-    @Override public String id() { return "stub"; }
-    @Override public String rules() { return "правила стаба"; }
 
     @Override public void start(List<Long> playerIds, Map<Long, Integer> bets) { }
 

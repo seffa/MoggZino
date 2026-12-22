@@ -2,6 +2,7 @@ package org.example.hall;
 
 import org.example.game.core.Game;
 import org.example.game.core.GameFactory;
+import org.example.game.single.Bones;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -59,7 +60,7 @@ class LevelsTest {
         Level level = Levels.create(1, factory());
         Game game = level.create("bones", null, 100);
         assertNotNull(game);
-        assertEquals("bones", game.id());
+        assertInstanceOf(Bones.class, game);
     }
 
     @Test

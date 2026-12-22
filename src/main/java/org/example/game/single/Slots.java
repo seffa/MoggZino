@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.common.Symbol;
 import org.example.game.core.QuickGame;
 
@@ -15,9 +14,6 @@ public class Slots implements QuickGame{
     public Slots(Random random) {
         for (int i = 0; i < REELS; i++) spin[i] = Symbol.pick(random);
     }
-
-    @Override public String id() { return "slots"; }
-    @Override public String rules() { return Phrases.SLOTS_RULES; }
 
     /** три одинаковых — ставка на множитель символа, два-ноль, все разные-минус ставка. */
     public static int payout(Symbol[] spin, int bet) {

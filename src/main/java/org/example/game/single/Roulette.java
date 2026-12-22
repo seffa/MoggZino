@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.common.Color;
 import org.example.game.core.QuickGame;
 
@@ -15,9 +14,6 @@ public class Roulette implements QuickGame{
         this.betOn = betOn;
         number = random.nextInt(37);
     }
-
-    @Override public String id() { return "roulette"; }
-    @Override public String rules() { return Phrases.ROULETTE_RULES; }
 
     /** крутка колеса: равновероятный номер 0-36 */
     public static int spinWheel(Random random) {

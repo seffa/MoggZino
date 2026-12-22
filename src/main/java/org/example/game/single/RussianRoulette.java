@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.core.QuickGame;
 
 import java.util.Random;
@@ -21,9 +20,6 @@ public class RussianRoulette implements QuickGame {
         this.bullets = bullets;
         this.firedChamber = firedChamber;
     }
-
-    @Override public String id() { return "russian_roulette"; }
-    @Override public String rules() { return Phrases.RUSSIAN_ROULETTE_RULES; }
 
     /** стреллк жив? */
     public static boolean isSurvived(int bullets, int firedChamber) {

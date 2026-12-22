@@ -1,6 +1,5 @@
 package org.example.game.single;
 
-import org.example.Phrases;
 import org.example.game.common.BlackjackUtils;
 import org.example.game.common.Deck;
 import org.example.game.core.InteractiveGame;
@@ -101,9 +100,6 @@ public class Blackjack implements InteractiveGame {
 
     /** @return изменение депозита: блэкджек 3:2, победа/поражение ±ставка, ничья 0 */
     @Override public int getDelta() { return delta; }
-
-    @Override public String id() { return "blackjack"; }
-    @Override public String rules() { return Phrases.BLACKJACK_RULES; }
 
     /** Формирует текстовое представление стола: свои карты всегда, карты дилера полностью — только после завершения раунда */
     @Override

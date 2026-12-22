@@ -1,6 +1,5 @@
 package org.example.game.multi;
 
-import org.example.Phrases;
 import org.example.game.common.Color;
 import org.example.game.core.MultiplayerGame;
 import org.example.game.single.Roulette;
@@ -20,14 +19,6 @@ public class MultiplayerRoulette implements MultiplayerGame {
 
     public MultiplayerRoulette(Random random) {
         this.random = random;
-    }
-
-    @Override
-    public String id() { return "mp_roulette"; }
-
-    @Override
-    public String rules() {
-        return Phrases.ROULETTE_RULES;
     }
 
     /** фиксирует игроков и ставки, сбрасывает выбранные цвета */

@@ -5,12 +5,6 @@ import java.util.Map;
 
 public interface MultiplayerGame {
 
-    /** идентификатор партии для передачи кнопок */
-    String id();
-
-    /** текст правил */
-    String rules();
-
     /** текст действия для журнала стола, без «Ты/Соперник» */
     String eventText(String action);
 
