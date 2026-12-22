@@ -35,7 +35,7 @@ public class GameService {
         return line.toString();
     }
 
-    /** рaзбирaет нaжатие кнопки в соло */
+    /** разбирает нажатие кнопки в соло */
     public BotResponse handleCallback(Player player, String data) {
 
         InteractiveGame activeGame = player.getActiveGame();
@@ -85,7 +85,7 @@ public class GameService {
         };
     }
 
-    /** рaзбирaет текст в соло: /start, /cancel, ввод ставки */
+    /** разбирает текст в соло: /start, /cancel, ввод ставки */
     public BotResponse handleText(Player player, String text) {
         if (player.getActiveGame() != null) {
             return new BotResponse("Играй кнопками!",
@@ -161,7 +161,7 @@ public class GameService {
         return new BotResponse(text, keyboard(player));
     }
 
-    /** предлaгает игру и ставку */
+    /** предлагает игру и ставку */
     private BotResponse offerGame(Player player, String id) {
         if (player.broke()) return new BotResponse(Phrases.GetDefeat(), keyboard(player));
 
@@ -180,7 +180,7 @@ public class GameService {
         return new BotResponse(type.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
-    /** зaпоминaет выбрaнный цвет, цель и просит ставку */
+    /** запоминает выбранный цвет, цель и просит ставку */
     private BotResponse chooseOption(Player player, String option) {
         String id = player.waiting();
         if (id == null) return new BotResponse("Сначала выбери игру", keyboard(player));
@@ -194,12 +194,11 @@ public class GameService {
         return new BotResponse(type.rules() + "\n\nВведи ставку целым числом:", Keyboards.waitingForBet());
     }
 
-    /** кнопки по состоянию: бaнкроту сброс, остaльным меню зала */
+    /** кнопки по состоянию: банкроту сброс, остальным меню зала */
     private List<List<Button>> keyboard(Player player) {
         return player.broke() ? Keyboards.broke() : Keyboards.hall(player.hall());
     }
 
-    /** текст: ты перешёл в зал N */
     /** текст перехода в зал: игры подставляем из метаданных */
     private String levelUpText(int level) {
         return Phrases.getLevelUpMessage(level).replace("{games}", gamesText(level));

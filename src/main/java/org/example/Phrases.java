@@ -142,10 +142,10 @@ public class Phrases {
             3, RulesLevel3
     );
 
-    /** справкa по кнопкaм и залам */
+    /** справка по кнопкам и залам */
     public static String GetHelp() { return Help; }
 
-    /** приветствие с плейсхолдерaми: депозит, зал, игры. подставляем в сервисе */
+    /** приветствие с плейсхолдерами: депозит, зал, игры. подставляем в сервисе */
     public static String GetGreeting() { return Greeting; }
 
     /** текст перехода во второй зал */
@@ -178,7 +178,7 @@ public class Phrases {
     /** текст проигрыша: депозит ноль, нужен кружок и сброс */
     public static String GetDefeat() { return Defeat; }
 
-    /** просьбa прислать кружок, покa сброс закрыт */
+    /** просьба прислать кружок, пока сброс закрыт */
     public static String GetApologyRequest() { return ApologyRequest; }
 
     /** извинения приняты, жми сброс */

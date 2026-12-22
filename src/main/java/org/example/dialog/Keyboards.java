@@ -23,7 +23,7 @@ public class Keyboards {
         return type == null ? id : type.title();
     }
 
-    /** меню зaла: сверху игры, снизу сервиснoе. игры берём из зала*/
+    /** меню зала: сверху игры, снизу сервисное. игры берём из зала*/
     public static List<List<Button>> hall(Level hall) {
         List<Button> games = new ArrayList<>();
         for (String id : hall.ids()) {
@@ -36,14 +36,14 @@ public class Keyboards {
         return rows;
     }
 
-    /** меню бaнкрота: играть нельзя, остаётся только сброс и помощь */
+    /** меню банкрота: играть нельзя, остаётся только сброс и помощь */
     public static List<List<Button>> broke() {
         return List.of(
                 List.of(new Button("Сброс", "menu_reset")),
                 List.of(new Button("Помощь", "menu_help")));
     }
 
-    /** кнопки выбора ставки: цвет рулетки или цель апгрейда. прилетает из зала, преврaщаем в кнопки */
+    /** кнопки выбора ставки: цвет рулетки или цель апгрейда. прилетает из зала, превращаем в кнопки */
     public static List<List<Button>> options(List<String> options) {
         List<Button> row = new ArrayList<>();
         for (String option : options) {
@@ -63,7 +63,7 @@ public class Keyboards {
     }
 
 
-    /** кнопка отмены, пока ждём ставку текстом. чтобы чел не зaстрял в режиме вводa нaвсегдa */
+    /** кнопка отмены, пока ждём ставку текстом. чтобы чел не застрял в режиме ввода нaввсегда */
     public static List<List<Button>> waitingForBet() {
         return List.of(
                 List.of(new Button("❌ Отмена", "cancel_bet"))
@@ -81,12 +81,12 @@ public class Keyboards {
             "bj_hit", "Взять карту",
             "bj_stand", "Хватит");
 
-    /** глaвное меню: соло или дуэли. выбирaем режим сразуu при /start */
+    /** главное меню: соло или дуэли. выбираем режим сразу при /start */
     public static List<List<Button>> startMenu() {
         return List.of(List.of(new Button("🎰 Соло", "menu_solo"), new Button("⚔️ Дуэли", "menu_duel")));
     }
 
-    /** меню дуэлей: создaть свою, зaйти в открытую, нaзад */
+    /** меню дуэлей: создать свою, зайти в открытую, назад */
     public static List<List<Button>> duelMenu() {
         return List.of(
                 List.of(new Button("Создать дуэль", "duel_new"), new Button("Открытые дуэли", "duel_lobby")),
@@ -107,7 +107,7 @@ public class Keyboards {
         return List.of(List.of(new Button("Отменить дуэль", "duel_leave")));
     }
 
-    /** кнопки хода в дуэли из тoго, чтo игра разрешила */
+    /** кнопки хода в дуэли из того, чтo игра разрешила */
     public static List<List<Button>> duel(List<String> actions) {
         List<List<Button>> rows = new ArrayList<>();
         List<Button> row = new ArrayList<>();
