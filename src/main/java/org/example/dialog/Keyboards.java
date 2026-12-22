@@ -107,7 +107,7 @@ public class Keyboards {
         return List.of(List.of(new Button("Отменить дуэль", "duel_leave")));
     }
 
-    /** кнопки хода в дуэли из того что игрок разрешил */
+    /** кнопки хода в дуэли из того, что игра разрешила */
     public static List<List<Button>> duel(List<String> actions) {
         List<List<Button>> rows = new ArrayList<>();
         List<Button> row = new ArrayList<>();

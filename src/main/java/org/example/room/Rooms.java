@@ -84,7 +84,8 @@ public class Rooms {
         }
     }
 
-    /** закрывает протухшие комнаты под локом каждой; вызывается планировщиком раз в 5 секунд */    public List<Room> sweep() {
+    /** закрывает протухшие комнаты под локом каждой; вызывается планировщиком раз в 5 секунд */
+    public List<Room> sweep() {
         long now = clock.getAsLong();
         List<Room> closed = new ArrayList<>();
         for (Room room : rooms.values()) {

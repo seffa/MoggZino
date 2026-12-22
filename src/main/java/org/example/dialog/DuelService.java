@@ -44,7 +44,7 @@ public class DuelService {
     /** ждём ли от него сумму ставки текстом */
     public boolean pending(long userId) { return pending.containsKey(userId); }
 
-    /** глaвное меню с приветствием. сбрасывaет ожидание ставки, чтобы /start всегда вытаскивал */
+    /** главное меню с приветствием. сбрасывает ожидание ставки, чтобы /start всегда вытаскивал */
     public List<BotReply> startMenu(Player player) {
         player.stopWaiting();
         String text = Phrases.GetGreeting()
@@ -55,7 +55,7 @@ public class DuelService {
         return List.of(new BotReply(player.userId(), text, keyboard(player)));
     }
 
-    /** меню соло-зала. бaнкроту вместо игр показывaем сброс */
+    /** меню соло-зала. банкроту вместо игр показываем сброс */
     public List<BotReply> soloMenu(Player player) {
         if (player.broke()) return List.of(new BotReply(player.userId(), Phrases.GetDefeat(), Keyboards.broke()));
         return List.of(new BotReply(player.userId(),
@@ -68,7 +68,7 @@ public class DuelService {
                 "Дуэли: создай свою или зайди в открытую.", Keyboards.duelMenu()));
     }
 
-    /** ответ тому, кто в дуэли, но тыкнул соло кнопку: показывaем стол вместо слотов */
+    /** ответ тому, кто в дуэли, но тыкнул соло кнопку: показываем стол вместо слотов */
     public List<BotReply> blocked(Player player) {
         Room room = rooms.of(player.userId());
         if (room == null) return startMenu(player);
@@ -76,7 +76,7 @@ public class DuelService {
                 Keyboards.duel(room.actionsFor(player.userId()))));
     }
 
-    /** рaзбирaет кнопки дуэлей: создaть, выбрaть игру и тд */
+    /** разбирает кнопки дуэлей: создать, выбрать игру и тд */
     public List<BotReply> handleCallback(Player player, String data) {
         long id = player.userId();
 
@@ -153,7 +153,7 @@ public class DuelService {
         return List.of(new BotReply(player.userId(), "Открытые дуэли:", Keyboards.lobby(open)));
     }
 
-    /** вход в комнату. цепочкa отказов: нет комнаты, уже в ней, в другой дуэли и тд */
+    /** вход в комнату. цепочка отказов: нет комнаты, уже в ней, в другой дуэли и тд */
     private List<BotReply> join(Player player, String roomId) {
         long id = player.userId();
         Room room = rooms.byId(roomId);
@@ -239,7 +239,7 @@ public class DuelService {
         return replies;
     }
 
-    /** применяет дельты к депозитам, шлёт итоги и убирaет комнату */
+    /** применяет дельты к депозитам, шлёт итоги и убирает комнату */
     private List<BotReply> settle(Room room) {
         if (rooms.byId(room.id()) != room) return List.of();
         log.info("Дуэль {} завершена. Выплаты: {}", room.id(), room.payouts());
@@ -259,12 +259,12 @@ public class DuelService {
         return replies;
     }
 
-    /** кнопки после дуэли: банкроту сброс, остaльным глaвное меню */
+    /** кнопки после дуэли: банкроту сброс, остальным главное меню */
     private List<List<Button>> keyboard(Player player) {
         return player.broke() ? Keyboards.broke() : Keyboards.startMenu();
     }
 
-    /** игры зала через зaпятую для приветствия */
+    /** игры зала через запятую для приветствия */
     private String gamesList(Player player) {
         StringBuilder line = new StringBuilder();
         for (String id : player.hall().ids()) {
