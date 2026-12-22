@@ -73,4 +73,15 @@ class UpgraderTest {
         assertTrue(result.contains("8.6%"));
         assertTrue(result.contains("УСПЕХ"));
     }
+
+    @Test
+    void resultBeforePlayThrowsException() {
+        Upgrader game =
+                new Upgrader(new Random(1), 1000, 2000, 0);
+
+        assertThrows(
+                IllegalStateException.class,
+                game::result
+        );
+    }
 }

@@ -93,4 +93,24 @@ class SlotsTest {
         double rtp = 1 + expectedDelta;
         assertEquals(0.959, rtp, 0.0001);
     }
+
+    @Test
+    void resultBeforePlayThrowsException() {
+        Slots game = new Slots(new Random(1));
+
+        assertThrows(
+                IllegalStateException.class,
+                game::result
+        );
+    }
+
+    @Test
+    void resultAfterPlayIsAvailable() {
+        Slots game = new Slots(new Random(1));
+
+        game.play(10);
+
+        assertNotNull(game.result());
+        assertFalse(game.result().isBlank());
+    }
 }
