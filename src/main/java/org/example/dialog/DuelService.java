@@ -143,7 +143,7 @@ public class DuelService {
         Room room = rooms.of(id);
         String invite = "Дуэль создана: " + Keyboards.duelTitle(room.gameId()) + ", ставка " + room.ante()
                 + "\n\nПозови соперника ссылкой:\nhttps://t.me/" + botUsername + "?start=duel_" + room.id()
-                + "\n\nИли жди пока кто-то зайдет из лобби.";
+                + "\n\nИли жди, пока кто-то зайдёт из лобби.";
         return List.of(new BotReply(id, invite, Keyboards.duelWaiting()));
     }
 

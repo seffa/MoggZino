@@ -77,7 +77,7 @@ class UpgraderTest {
     @Test
     void resultBeforePlayThrowsException() {
         Upgrader game =
-                new Upgrader(new Random(1), 1000, 2000, 0);
+                new Upgrader(1000, 2000, 0);
 
         assertThrows(
                 IllegalStateException.class,

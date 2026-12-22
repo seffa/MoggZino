@@ -20,11 +20,6 @@ public class RussianRoulette implements QuickGame {
         this.firedChamber = firedChamber;
     }
 
-
-    @Override public String id() { return "russian_roulette"; }
-    @Override public String rules() { return Phrases.GetRussianRoulette(); }
-
-
     /** стрелок жив? */
     public static boolean isSurvived(int bullets, int firedChamber) {
         return firedChamber >= bullets;

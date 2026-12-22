@@ -63,7 +63,7 @@ class RussianRouletteTest {
     @Test
     void resultBeforePlayThrowsException() {
         RussianRoulette game =
-                new RussianRoulette(new Random(1), 2, 3);
+                new RussianRoulette(2, 3);
 
         assertThrows(
                 IllegalStateException.class,
