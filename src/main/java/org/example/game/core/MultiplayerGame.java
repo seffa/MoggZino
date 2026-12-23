@@ -11,10 +11,10 @@ public interface MultiplayerGame {
     /** стартует партию: фиксирует порядок игроков и их ставки */
     void start(List<Long> playerIds, Map<Long, Integer> bets);
 
-    /** действия челикса прямо сейчас */
+    /** действия игрока прямо сейчас */
     List<GameAction> actionsFor(long playerId);
 
-    /** Применяет действие, false если не его действо */
+    /** Применяет действие, false если не его действие */
     boolean makeMove(long playerId, String action);
 
     /** Чей ход? */
@@ -23,7 +23,7 @@ public interface MultiplayerGame {
     /** true, когда партия закрыта и можно считать выплаты */
     boolean isFinished();
 
-    /** депы без рейка: рейк снимает комната */
+    /** депозиты без рейка: рейк снимает комната */
     Map<Long, Integer> calculateResults();
 
     /** вид стола для конкретного игрока; чужие скрытые данные не показывает */

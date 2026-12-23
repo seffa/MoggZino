@@ -74,7 +74,7 @@ public class Room {
     /** итог дельты по игрокам; заполняются после закрытия комнаты */
     public synchronized Map<Long, Integer> payouts() { return payouts; }
 
-    /** участвует ли этот челикс в комнате */
+    /** участвует ли этот игрок в комнате */
     public synchronized boolean has(long userId) { return userId == hostId || (guestId != 0 && userId == guestId); }
 
     /** Id соперника внутри румы */

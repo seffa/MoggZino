@@ -181,7 +181,7 @@ src/main/resources/logback.xml
 - **`bot`** — Telegram-бот, обработка входящих обновлений, клавиатуры и отправка сообщений.
 - **`dialog`** — обработка действий пользователя, одиночных игр и дуэлей; сервисы `GameService` и `DuelService` формируют ответы.
 - **`game`** — игровая логика:
-    - `core` — интерфейсы игр (`Game`, `QuickGame`, `InteractiveGame`, `MultiplayerGame`),
+    - `core` — интерфейсы игр (`Game`, `QuickGame`, `InteractiveGame`, `MultiplayerGame`, `RoundResult`, `GameAction`),
     метаданные одиночных и дуэльных игр (`GameType`, `DuelType`),
     посетитель `GameVisitor` и фабрика `GameFactory`;
   - `common` — общие игровые сущности и утилиты;
@@ -236,7 +236,8 @@ MoggZino/
             ├── dialog/
             │   ├── DuelServiceTest.java
             │   ├── GameServiceTest.java
-            │   └── StubDuel.java
+            │   ├── StubDuel.java
+            │   └── Keyboards.java
             ├── game/
             │   ├── multi/
             │   └── single/

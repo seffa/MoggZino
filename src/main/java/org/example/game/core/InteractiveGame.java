@@ -12,7 +12,7 @@ public interface InteractiveGame extends Game {
     /** true, когда раунд закрыт и результат можно забирать */
     boolean isFinished();
 
-    /** итоговый деп, считается только после isFinished() */
+    /** итоговый депозит, считается только после isFinished() */
     int getDelta();
 
     /** персональный стол: свои карты всегда, карты дилера только после конца */
